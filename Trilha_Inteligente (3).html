@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trilha da Aprovação</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f6f3;--card:#fff;--ink:#12263a;--mut:#5b6b7a;--acc:#2f5bff;--accT:#fff;--ok:#12a150;--okB:#dff5e8;--bad:#d93844;--badB:#fde4e6;--gold:#f5a524;--line:#d9e3dd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1b26;--card:#17283a;--ink:#eaf1f7;--mut:#9fb2c4;--acc:#7b97ff;--accT:#0f1b26;--ok:#4cd68b;--okB:#123a28;--bad:#ff7a84;--badB:#431c22;--gold:#ffc14d;--line:#26405a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1b26;--card:#17283a;--ink:#eaf1f7;--mut:#9fb2c4;--acc:#7b97ff;--accT:#0f1b26;--ok:#4cd68b;--okB:#123a28;--bad:#ff7a84;--badB:#431c22;--gold:#ffc14d;--line:#26405a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.45}
+#app{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+h1,h2,h3{margin:0;line-height:1.15}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.hero{background:var(--acc);color:var(--accT);border-color:var(--acc)}
+.hero p{margin:6px 0 14px;opacity:.92}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:13px 16px;font-weight:700;background:var(--acc);color:var(--accT);width:100%;min-height:48px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.hero button{background:var(--card);color:var(--ink)}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .4s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sub{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);padding:12px}
+.sub small{color:var(--mut);font-weight:500}
+.opt{display:block;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);margin-bottom:10px;font-weight:500}
+.opt.ok{background:var(--okB);border-color:var(--ok)}
+.opt.bad{background:var(--badB);border-color:var(--bad)}
+.fb{padding:12px;border-radius:14px;margin:6px 0 12px}
+.fb.ok{background:var(--okB)}.fb.bad{background:var(--badB)}
+.q{font-size:19px;font-weight:700;margin:10px 0 14px}
+.mut{color:var(--mut);font-size:15px}
+.big{font-size:44px;font-weight:800}
+.pop{animation:pop .35s}
+@keyframes pop{from{transform:scale(.9);opacity:.4}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.bar>i{transition:none}}
+.badge{display:inline-block;margin:4px 6px 0 0;padding:4px 10px;border-radius:99px;background:var(--line);font-size:14px}
+.badge.on{background:var(--gold);color:#12263a;font-weight:700}
+input[type=date]{font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+
+/* Recursos visuais didáticos, sem imagens externas */
+.visual-question{display:flex;align-items:center;gap:14px;padding:13px;margin:12px 0 16px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.visual-question svg{width:108px;height:86px;flex-shrink:0}
+.visual-question .visual-caption{font-size:14px;color:var(--mut);line-height:1.35}
+.visual-question .visual-caption strong{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+@media(max-width:360px){.visual-question svg{width:82px;height:70px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var Q=[
+["Matemática","Quanto vale 8 + 4 × 3?",["36","20","24","15"],1,"Multiplicação vem antes da soma: 4 × 3 = 12 e 8 + 12 = 20."],
+["Matemática","Quanto é 3/4 de 40?",["10","25","30","43"],2,"Divida 40 por 4 (10) e multiplique por 3: 30."],
+["Matemática","Uma jaqueta de R$ 80,00 tem 25% de desconto. Qual o preço final?",["R$ 55,00","R$ 60,00","R$ 65,00","R$ 75,00"],1,"25% de 80 = 20. Então 80 − 20 = 60."],
+["Matemática","3 cadernos custam R$ 18,00. Quanto custam 5 cadernos iguais?",["R$ 24,00","R$ 27,00","R$ 30,00","R$ 36,00"],2,"Cada caderno custa 18 ÷ 3 = 6. Cinco custam 5 × 6 = 30."],
+["Matemática","Qual o valor de x em 2x + 5 = 17?",["4","5","6","11"],2,"Subtraia 5: 2x = 12. Divida por 2: x = 6."],
+["Matemática","Qual é o MMC de 6 e 8?",["12","24","48","2"],1,"Múltiplos de 8: 8, 16, 24. O 24 também é múltiplo de 6."],
+["Matemática","A média de 6, 8, 10 e 12 é:",["8","9","10","36"],1,"Soma = 36. Dividindo por 4 valores: 9."],
+["Matemática","Um triângulo retângulo tem catetos 3 cm e 4 cm. Qual é a hipotenusa?",["5 cm","6 cm","7 cm","12 cm"],0,"Pitágoras: 3² + 4² = 9 + 16 = 25, e a raiz de 25 é 5."],
+["Matemática","Qual o perímetro de um quadrado de lado 7 cm?",["14 cm","28 cm","49 cm","21 cm"],1,"Perímetro é a soma dos lados: 4 × 7 = 28. A área seria 49."],
+["Português","Na frase “A casa era antiga”, a palavra antiga é:",["substantivo","verbo","adjetivo","advérbio"],2,"Antiga caracteriza o substantivo casa, então é adjetivo."],
+["Português","Qual frase está correta quanto à concordância?",["Houveram muitos problemas.","Haviam alunos na sala.","Os alunos chegaram cedo.","Fazem dois anos que mudei."],2,"Haver no sentido de existir fica no singular (houve, havia), e fazer indicando tempo também (faz dois anos)."],
+["Português","Qual destas palavras precisa de acento?",["cafe","amigo","casa","livro"],0,"Café é oxítona terminada em e, então leva acento."],
+["Português","“Seus olhos são duas estrelas” usa qual figura de linguagem?",["Metáfora","Comparação","Hipérbole","Ironia"],0,"Compara sem usar como ou tal: é metáfora. Com “como” seria comparação."],
+["Português","Em “Eu estudarei amanhã”, o verbo está em qual tempo?",["Pretérito perfeito","Presente","Futuro do presente","Pretérito imperfeito"],2,"A terminação -arei e o “amanhã” indicam ação futura."],
+["Português","Passando para o discurso indireto: Maria disse: — Estou cansada.",["Maria disse que está cansada.","Maria disse que estava cansada.","Maria disse estar cansada ontem.","Maria diz: estou cansada."],1,"No discurso indireto, o presente costuma virar pretérito imperfeito: estava."],
+["Português","“A biblioteca do bairro abrirá também aos sábados, das 9h às 13h, para atender quem trabalha durante a semana.” Por que o horário foi ampliado?",["Para atender quem trabalha na semana","Porque faltam livros","Por causa de uma reforma","Para fechar mais cedo"],0,"O texto diz o motivo com “para atender quem trabalha durante a semana”."],
+["Ciências","Gelo virando água líquida é chamado de:",["Solidificação","Fusão","Evaporação","Condensação"],1,"Sólido para líquido é fusão. Líquido para sólido é solidificação."],
+["Ciências","Qual é uma transformação química?",["Gelo derretendo","Papel queimando","Vidro quebrando","Água evaporando"],1,"Ao queimar, o papel forma novas substâncias (cinzas e gases). As outras só mudam forma ou estado."],
+["Ciências","Onde ocorre a maior parte da absorção de nutrientes?",["Estômago","Intestino delgado","Intestino grosso","Esôfago"],1,"O intestino delgado tem vilosidades que ampliam a superfície de absorção."],
+["Ciências","Na cadeia capim → gafanhoto → sapo → cobra, quem é o produtor?",["Gafanhoto","Sapo","Cobra","Capim"],3,"O capim faz fotossíntese e produz o próprio alimento."],
+["Ciências","Um carro percorre 120 km em 2 horas. Qual a velocidade média?",["40 km/h","60 km/h","120 km/h","240 km/h"],1,"Velocidade = distância ÷ tempo: 120 ÷ 2 = 60 km/h."],
+["Ciências","Na fotossíntese, qual gás as plantas absorvem?",["Oxigênio","Nitrogênio","Gás carbônico","Hidrogênio"],2,"Elas absorvem gás carbônico (CO₂) e liberam oxigênio."],
+["História","Em que ano foi proclamada a Independência do Brasil?",["1500","1822","1888","1889"],1,"7 de setembro de 1822, com Dom Pedro I."],
+["História","A Lei Áurea, que aboliu a escravidão no Brasil, é de:",["1822","1850","1888","1930"],2,"Foi assinada pela princesa Isabel em 13 de maio de 1888."],
+["História","A República foi proclamada no Brasil em:",["1822","1889","1930","1964"],1,"15 de novembro de 1889, com Marechal Deodoro da Fonseca."],
+["História","A Era Vargas começou com qual acontecimento?",["Revolução de 1930","Golpe de 1964","Independência","Abolição"],0,"A Revolução de 1930 levou Getúlio Vargas ao poder."],
+["História","A Revolução Industrial começou em qual país?",["França","Estados Unidos","Inglaterra","Brasil"],2,"Na Inglaterra, no século XVIII, com máquinas a vapor e fábricas têxteis."],
+["Geografia","A Linha do Equador divide a Terra em:",["Leste e Oeste","Norte e Sul","Ocidente e Oriente","Trópicos"],1,"Ela separa o hemisfério norte do hemisfério sul. Greenwich separa leste e oeste."],
+["Geografia","Em um mapa de escala 1:100.000, 1 cm representa:",["100 m","1 km","10 km","100 km"],1,"100.000 cm = 1.000 m = 1 km."],
+["Geografia","Qual é o maior bioma brasileiro em área?",["Cerrado","Mata Atlântica","Amazônia","Caatinga"],2,"A Amazônia ocupa cerca de 49% do território."],
+["Geografia","Qual região brasileira tem maior população?",["Sul","Sudeste","Nordeste","Norte"],1,"O Sudeste concentra a maior população (São Paulo, Rio de Janeiro, Minas Gerais)."],
+["Geografia","Qual fonte de energia é renovável?",["Carvão","Petróleo","Eólica","Gás natural"],2,"A força do vento se renova. Os outros são combustíveis fósseis."],
+["Lógica","Qual o próximo número: 2, 4, 8, 16, ...?",["24","30","32","18"],2,"Cada número dobra: 16 × 2 = 32."],
+["Lógica","Todo gato é animal. Mimi é gato. Logo:",["Mimi é animal","Mimi é cachorro","Todo animal é gato","Nada se conclui"],0,"Se todo gato é animal e Mimi é gato, Mimi é animal."],
+["Lógica","Um mercado vendeu 10 kg, 14 kg e 12 kg de arroz em três dias. Qual foi a média diária?",["10 kg","12 kg","14 kg","36 kg"],1,"36 ÷ 3 = 12. O total, 36, não é a média."],
+["Matemática","Qual o valor de 2³ + 5²?",["13","33","31","16"],1,"2³ = 8 e 5² = 25. Então 8 + 25 = 33.",0],
+["Matemática","Um terreno retangular mede 12 m por 5 m. Qual a área?",["34 m²","60 m²","17 m²","120 m²"],1,"Área = 12 × 5 = 60 m². A alternativa 34 m² é o perímetro.",6],
+["Matemática","Se 1/3 de um número é 14, qual é o número?",["42","28","17","4,7"],0,"Se um terço vale 14, o todo vale 3 × 14 = 42.",1],
+["Matemática","Um produto de R$ 200 teve aumento de 10%. Qual o novo preço?",["R$ 210","R$ 220","R$ 202","R$ 190"],1,"10% de 200 = 20. Aumento: 200 + 20 = 220.",2],
+["Matemática","Qual a mediana de 3, 9, 5, 7 e 1?",["5","7","3","9"],0,"Ordene: 1, 3, 5, 7, 9. A mediana é o valor do meio: 5.",-1],
+["Matemática","Uma máquina enche 4 caixas em 6 minutos. Quantas caixas enche em 30 minutos?",["12","20","24","28"],1,"30 minutos são 5 vezes 6 minutos. Então 5 × 4 = 20 caixas.",3],
+["Português","Em “Os meninos jogaram bola”, qual é o sujeito?",["bola","Os meninos","jogaram","Os"],1,"Pergunte: quem jogou? Os meninos.",7],
+["Português","Complete: Ela queria viajar, ___ não tinha dinheiro.",["mais","mas","más","mal"],1,"“Mas” indica oposição (ideia contrária). “Mais” indica quantidade.",-1],
+["Português","Qual frase está pontuada corretamente?",["Pedro, venha cá!","Pedro venha, cá!","Pedro, venha cá,!","Pedro venha cá!,"],0,"O chamamento (vocativo) é separado por vírgula.",-1],
+["Português","Qual é o plural de “cidadão”?",["cidadões","cidadães","cidadãos","cidadans"],2,"O plural de cidadão é cidadãos.",-1],
+["Português","“Era uma vez um rei muito justo.” Esse trecho é de qual tipo de texto?",["Narrativo","Instrucional","Argumentativo","Descritivo"],0,"Ele abre uma história com personagem e fatos: texto narrativo.",10],
+["Português","Qual palavra está escrita corretamente?",["exceção","excessão","eceção","exessão"],0,"A grafia correta é exceção.",-1],
+["Português","Em “Comprei um livro e li-o rapidamente”, o pronome “o” se refere a:",["livro","rapidamente","Comprei","eu"],0,"O pronome retoma o livro, que foi mencionado antes.",-1],
+["Ciências","Qual órgão bombeia o sangue pelo corpo?",["Pulmão","Coração","Fígado","Rim"],1,"O coração bombeia o sangue pelo sistema circulatório.",-1],
+["Ciências","Qual destas é uma mistura homogênea?",["Água com areia","Água com sal dissolvido","Óleo e água","Granito"],1,"No sal dissolvido não dá para ver as partes: uma fase só.",11],
+["Ciências","Qual é a principal função dos glóbulos vermelhos?",["Combater infecções","Transportar oxigênio","Coagular o sangue","Produzir hormônios"],1,"Eles levam oxigênio dos pulmões para todo o corpo.",-1],
+["Ciências","Quando dois seres vivos se beneficiam na relação, ela é chamada de:",["Parasitismo","Mutualismo","Predação","Competição"],1,"Mutualismo é uma relação em que ambos ganham.",-1],
+["Ciências","Qual material conduz bem a eletricidade?",["Borracha","Plástico","Cobre","Madeira seca"],2,"Metais como o cobre são bons condutores.",-1],
+["Ciências","A camada de ozônio protege a Terra de qual radiação?",["Infravermelha","Ultravioleta","Gama","Sonora"],1,"O ozônio absorve boa parte da radiação ultravioleta do Sol.",-1],
+["História","Quem habitava o território brasileiro antes da chegada dos portugueses?",["Os povos indígenas","Os romanos","Os bandeirantes","Os imigrantes italianos"],0,"Povos indígenas já viviam aqui há milhares de anos.",-1],
+["História","Os portugueses, com Pedro Álvares Cabral, chegaram ao Brasil em:",["1492","1500","1530","1822"],1,"A chegada foi em 22 de abril de 1500.",14],
+["História","Qual foi uma forma de resistência de pessoas escravizadas no Brasil?",["Quilombos","Bandeiras","Capitanias","Cartas régias"],0,"Os quilombos, como o de Palmares, eram comunidades de resistência.",-1],
+["História","A Constituição de 1988 é chamada de “Cidadã” porque:",["Ampliou direitos e garantias dos cidadãos","Criou a monarquia","Proibiu eleições","Extinguiu os estados"],0,"Ela foi feita na redemocratização e ampliou direitos.",14],
+["História","Qual conflito ocorreu entre 1939 e 1945?",["Guerra do Paraguai","Segunda Guerra Mundial","Guerra Fria","Primeira Guerra Mundial"],1,"A Segunda Guerra Mundial foi de 1939 a 1945.",-1],
+["História","A Guerra Fria foi uma disputa entre:",["Brasil e Argentina","Estados Unidos e União Soviética","França e Inglaterra","China e Japão"],1,"Foi uma disputa de poder entre duas superpotências, sem guerra direta entre elas.",-1],
+["Geografia","Em relação ao Equador, onde fica a maior parte do território brasileiro?",["No hemisfério sul","Totalmente no norte","Totalmente a leste","No hemisfério norte"],0,"A maior parte do Brasil está ao sul do Equador.",15],
+["Geografia","O Cerrado é conhecido por:",["Árvores retorcidas e vegetação de savana","Gelo permanente","Floresta de pinheiros","Deserto de areia"],0,"É a savana brasileira, de árvores baixas e retorcidas.",-1],
+["Geografia","Qual é um problema comum da urbanização rápida e sem planejamento?",["Enchentes e falta de moradia","Excesso de terra rural","Aumento de florestas","Queda da poluição"],0,"Cidades que crescem sem planejamento sofrem com moradia e drenagem.",-1],
+["Geografia","Se Brasília marca 12h, qual a hora em Londres (fuso GMT, sem horário de verão)?",["9h","15h","12h","18h"],1,"Brasília está 3 horas atrás de Greenwich. Em Londres: 12 + 3 = 15h.",15],
+["Geografia","A agricultura de grandes áreas, com muita tecnologia e voltada à exportação, é o:",["Agronegócio","Agricultura de subsistência","Extrativismo","Pesca artesanal"],0,"Esse é o modelo do agronegócio.",-1],
+["Geografia","Qual região brasileira abriga a maior parte do semiárido?",["Nordeste","Sul","Sudeste","Norte"],0,"O sertão nordestino concentra o clima semiárido.",-1],
+["Lógica","Qual é o próximo número: 1, 4, 9, 16, ...?",["20","25","24","36"],1,"São os quadrados: 1², 2², 3², 4², então 5² = 25.",16],
+["Lógica","Ana é mais alta que Bia, e Bia é mais alta que Carla. Quem é a mais baixa?",["Ana","Bia","Carla","Não dá para saber"],2,"Ana > Bia > Carla. A mais baixa é Carla.",-1],
+["Lógica","As vendas foram 30 em março e 45 em abril. Qual foi o aumento percentual?",["15%","30%","50%","150%"],2,"Aumento: 15. Dividindo pela base: 15 ÷ 30 = 0,5, ou seja, 50%.",2],
+["Lógica","Hoje é quarta-feira. Que dia será daqui a 10 dias?",["Sexta","Sábado","Domingo","Segunda"],1,"10 dias = 1 semana + 3 dias. Quarta + 3 dias = sábado.",-1]
+];
+var SUBS={"Matemática":"🧮","Português":"📖","Ciências":"🔬","História":"🏛️","Geografia":"🌎","Lógica":"🧩"};
+var KEY="trilha-etec-v1";
+var S={xp:0,streak:0,last:"",missions:0,seen:{},best:0,exam:"2026-12-06",badges:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){S=Object.assign(S,JSON.parse(raw))}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function day(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var app=document.getElementById("app");
+var run=null;
+var TITLES=["Iniciante","Aprendiz","Praticante","Destaque","Mestre","Lenda"];
+function lvl(){var l=Math.floor(S.xp/100);return{n:l+1,t:TITLES[Math.min(l,5)],p:S.xp%100}}
+function days(){var t=new Date(S.exam+"T00:00:00"),n=new Date(day()+"T00:00:00");return Math.round((t-n)/864e5)}
+function wrongIds(){return Object.keys(S.seen).filter(function(k){return S.seen[k]===0&&+k<Q.length}).map(Number)}
+var BD=[["first","🚀 Primeira missão"],["s3","🔥 3 dias seguidos"],["s7","🏆 7 dias seguidos"],["combo","⚡ Combo de 5"],["perfect","💎 Missão perfeita"],["rel","⚡ Relâmpago 10+"],["par","🧠 Pares sem erro"],["dq","🎁 Desafios do dia"]];
+function home(){
+  var L=lvl(),dn=S.last===day(),d=days();
+  var h='<div class="top" style="flex-wrap:wrap"><h1>Trilha da Aprovação</h1><span><span class="chip">🔥 '+curStreak()+'</span> <span class="chip">⏳ '+(d>0?d+" dias":d===0?"hoje!":"—")+'</span></span></div>';
+  h+='<div class="card"><b>Nível '+L.n+' · '+L.t+'</b><div class="bar" style="margin:8px 0"><i style="width:'+L.p+'%"></i></div><span class="mut">'+S.xp+' XP · faltam '+(100-L.p)+' para o próximo nível</span></div>';
+  h+=histHtml();h+='<div class="card"><b>🧠 Aprendizados recuperados: '+(S.recovered||0)+'</b><p class="mut">Contador de aprendizado separado da nota e dos acertos de primeira.</p></div>';h+='<div class="card hero pop"><h2>'+(dn?"Missão de hoje concluída ✅":"Missão de hoje")+'</h2><p>'+(dn?"Quer treinar mais? Cada acerto vale XP.":"15 questões contextualizadas, no estilo Vestibulinho. Faça no seu ritmo.")+'</p><button id="m">'+(dn?"Fazer outra missão":"Começar missão")+'</button></div>';
+  h+=arenaHtml();h+='<div class="card"><b>📘 Aprender o assunto</b><p class="mut" style="margin:4px 0 10px">Não sabe algo? Aprenda com explicação simples, exemplo passo a passo e truque de memória. '+Object.keys(S.learned||{}).length+'/'+LS.length+' lições feitas.</p><button class="alt" id="ln">Ver lições</button></div><h3 style="margin:18px 0 10px">Treino por matéria</h3><div class="grid">';
+  Object.keys(SUBS).forEach(function(s){var tot=Q.slice(0,NS).filter(function(q){return q[0]===s}).length;var ok=Object.keys(S.seen).filter(function(k){return +k<Q.length&&Q[k]&&Q[k][0]===s&&S.seen[k]===1}).length;h+='<button class="sub" data-s="'+s+'"><span>'+SUBS[s]+' '+s+'</span><small>'+ok+'/'+tot+' dominadas</small></button>'});
+  h+='</div>';
+  var w=wrongIds().length;
+  h+='<div class="card" style="margin-top:14px"><b>📕 Caderno de erros</b><p class="mut" style="margin:4px 0 10px">'+(w?w+" questão(ões) para revisar. Acertar tira do caderno.":"Nenhum erro pendente. Errar faz parte e entra aqui para você revisar.")+'</p><button class="alt" id="e"'+(w?"":" disabled")+'>Revisar erros</button></div>';
+  h+='<div class="card"><b>⏳ Dia da prova</b><p class="mut" style="margin:4px 0 8px">'+(d>0?"Faltam "+d+" dias.":d===0?"É hoje! Respira e confia no que você treinou.":"A data já passou. Atualize abaixo.")+'</p><input type="date" id="dt" value="'+S.exam+'" aria-label="Data da prova"></div>';
+  h+='<div class="card"><b>Conquistas</b><div>'+BD.map(function(b){return'<span class="badge'+(S.badges[b[0]]?" on":"")+'">'+b[1]+'</span>'}).join("")+'</div></div>';
+  h+='<p class="mut">Questões originais para treino, não são provas oficiais. Confira editais e datas nos sites oficiais.</p>';
+  h+='<div class="card"><b>Salvar meu progresso</b><p class="mut">Exporte seus dados antes de trocar de arquivo ou navegador.</p><button class="alt" id="backup">Exportar progresso</button><button class="alt" id="restore" style="margin-top:8px">Importar progresso</button><input type="file" id="restoreFile" accept="application/json" hidden></div>';
+  app.innerHTML=h;
+  document.getElementById("backup").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="trilha-progresso.json";a.click();};
+  document.getElementById("restore").onclick=function(){document.getElementById("restoreFile").click()};
+  document.getElementById("restoreFile").onchange=async function(){try{var v=JSON.parse(await this.files[0].text());if(!v||!Number.isFinite(v.xp)||!v.seen||!v.badges)throw Error();if(confirm("Substituir o progresso atual pelo backup?")){S=Object.assign(S,v);regen();save();home()}}catch(e){alert("Backup inválido.")}};
+  document.getElementById("m").onclick=function(){start("mission")};
+  var e=document.getElementById("e");e.onclick=function(){start("errors")};document.getElementById("ln").onclick=lessonList;arenaBind();
+  document.getElementById("dt").onchange=function(){S.exam=this.value||S.exam;save();home()};
+  Array.prototype.forEach.call(document.querySelectorAll(".sub"),function(b){b.onclick=function(){start("sub",b.dataset.s)}});
+  window.scrollTo(0,0);
+}
+// Persistent rotation, independent of grades and recovery.
+function rotation(ids,n,key){
+ S.exposure=S.exposure||{}; S.rotation=S.rotation||{};
+ var old=S.rotation[key]||{};
+ var out=shuf(ids).sort(function(a,b){function rank(i){return S.exposure[i]||((S.seen[i]!==undefined||old[i])?1:0)}return rank(a)-rank(b);}).slice(0,n);
+ out.forEach(function(i){S.exposure[i]=(S.exposure[i]||((S.seen[i]!==undefined||old[i])?1:0))+1;});save();return out;
+}
+function levelPool(sub,n){
+ var ids=Q.map((q,i)=>i).filter(i=>Q[i][0]===sub);
+ var easy=ids.filter(i=>i<ADV||i>=NEWBASE),hard=ids.filter(i=>i>=ADV&&i<NEWBASE);
+ if(sub==='Matemática')return rotation(ids.filter(i=>i>=ADV),n,sub+'-advanced');
+ if(['Português','História','Geografia'].includes(sub)){var h=Math.floor(n/3);return shuf(rotation(easy,n-h,sub+'-base').concat(rotation(hard,h,sub+'-advanced')));}
+ return rotation(ids,n,sub+'-all');
+}
+function start(mode,sub){
+  regen();var ids=Q.map(function(_,i){return i}),list;
+  if(mode==="mission"){
+    list=[]; Object.keys(SUBS).forEach(function(sub){list=list.concat(levelPool(sub,({"Matemática":4,"Português":3,"História":2,"Geografia":2,"Ciências":2,"Lógica":2})[sub]));});
+    // intercalar: embaralha a ordem final
+    list=shuf(list);
+  }else if(mode==="errors"){list=shuf(wrongIds()).slice(0,10)}
+  else{list=levelPool(sub,6)}
+  if(!list.length){home();return}
+  run={mode:mode,list:list,i:0,score:0,combo:0,maxCombo:0,xp:0,ans:false};
+  ask();
+}
+
+function visualQuestion(q){
+  var sub=q[0],t=q[1].toLowerCase(),type='book',label='Leia com atenção',hint='Observe as palavras-chave do enunciado.';
+  if(sub==='Matemática'){
+    if(/triângulo|hipotenusa|pitágoras/.test(t)){type='triangle';label='Triângulo retângulo';hint='Identifique os catetos e a hipotenusa.'}
+    else if(/retângulo|quadrado|área|perímetro|terreno/.test(t)){type='rectangle';label='Medidas e formas';hint='Área é a superfície; perímetro é o contorno.'}
+    else if(/%|porcent|desconto|aumento/.test(t)){type='percent';label='Porcentagem';hint='Pense em uma quantidade dividida em 100 partes.'}
+    else if(/fraç|\d+\/\d+/.test(t)){type='fraction';label='Partes de um todo';hint='O denominador mostra em quantas partes dividir.'}
+    else if(/média|mediana/.test(t)){type='bars';label='Comparando valores';hint='Organize os números antes de calcular.'}
+    else if(/x em|equação/.test(t)){type='balance';label='Equação';hint='Mantenha os dois lados em equilíbrio.'}
+    else if(/caderno|caneta|caixa|custam/.test(t)){type='coins';label='Proporção';hint='Descubra primeiro o valor de uma unidade.'}
+    else {type='numbers';label='Raciocínio matemático';hint='Identifique a operação e sua ordem.'}
+  }else if(sub==='Português'){
+    if(/texto|biblioteca|trecho|frase|discurso|sujeito|pronome/.test(t)){type='book';label='Leitura e interpretação';hint='Encontre no enunciado as pistas da resposta.'}
+    else if(/acento|palavra|plural|escrita/.test(t)){type='letters';label='Atenção às palavras';hint='Observe a grafia e as regras da língua.'}
+    else {type='speech';label='Linguagem';hint='Observe o sentido e a função das palavras.'}
+  }else if(sub==='Ciências'){
+    if(/planta|fotossíntese|capim|cadeia/.test(t)){type='plant';label='Natureza e energia';hint='Observe como a energia e a matéria circulam.'}
+    else if(/carro|velocidade|distância/.test(t)){type='car';label='Movimento';hint='Relacione distância, tempo e velocidade.'}
+    else if(/sangue|coração|órgão|digestão|intestino/.test(t)){type='heart';label='Corpo humano';hint='Pense na função de cada órgão.'}
+    else {type='flask';label='Fenômenos científicos';hint='Identifique o processo descrito.'}
+  }else if(sub==='História'){type='timeline';label='Linha do tempo';hint='Localize acontecimentos, causas e consequências.'}
+  else if(sub==='Geografia'){
+    if(/escala|mapa|equador|hemisfério|fuso/.test(t)){type='globe';label='Orientação geográfica';hint='Considere posições, distâncias e referências.'}
+    else {type='landscape';label='Espaço geográfico';hint='Observe o ambiente e a relação com a sociedade.'}
+  }else if(sub==='Lógica'){type='logic';label='Encontre o padrão';hint='Compare os dados antes de concluir.'}
+  var drawings={
+    triangle:'<path d="M18 74 L90 74 L18 14 Z" fill="#dce8ff" stroke="#4165bb" stroke-width="3"/><path d="M18 62 H30 V74" fill="none" stroke="#4165bb" stroke-width="2"/>',
+    rectangle:'<rect x="15" y="17" width="82" height="55" rx="2" fill="#dce8ff" stroke="#4165bb" stroke-width="3"/><path d="M15 78H97 M8 17V72" stroke="#4165bb" stroke-width="1.5" stroke-dasharray="4 4"/>',
+    percent:'<circle cx="56" cy="45" r="34" fill="#e2eaff" stroke="#4165bb" stroke-width="3"/><path d="M56 45V11A34 34 0 0 1 90 45Z" fill="#70b8a2"/><text x="56" y="54" text-anchor="middle" font-size="21" font-weight="800" fill="#223e71">%</text>',
+    fraction:'<rect x="12" y="21" width="88" height="48" rx="6" fill="#e2eaff" stroke="#4165bb" stroke-width="2"/><path d="M34 21V69M56 21V69M78 21V69" stroke="#4165bb" stroke-width="2"/><rect x="12" y="21" width="44" height="48" rx="4" fill="#70b8a2" opacity=".75"/>',
+    bars:'<path d="M12 74H102" stroke="#4165bb" stroke-width="3"/><rect x="20" y="39" width="16" height="35" rx="3" fill="#70b8a2"/><rect x="47" y="18" width="16" height="56" rx="3" fill="#4165bb"/><rect x="74" y="29" width="16" height="45" rx="3" fill="#f0b55a"/>',
+    balance:'<path d="M56 12V76M27 76H85M16 29H96M56 16L16 29M56 16L96 29M16 29L7 58H25ZM96 29L87 58H105Z" fill="none" stroke="#4165bb" stroke-width="3"/><path d="M7 58Q16 70 25 58M87 58Q96 70 105 58" fill="#70b8a2" stroke="#4165bb" stroke-width="2"/>',
+    coins:'<ellipse cx="35" cy="61" rx="22" ry="10" fill="#f0b55a" stroke="#916d27" stroke-width="2"/><path d="M13 45V61M57 45V61" stroke="#916d27" stroke-width="2"/><ellipse cx="35" cy="45" rx="22" ry="10" fill="#ffdf92" stroke="#916d27" stroke-width="2"/><circle cx="82" cy="38" r="17" fill="#ffdf92" stroke="#916d27" stroke-width="2"/>',
+    numbers:'<rect x="10" y="15" width="92" height="62" rx="12" fill="#dce8ff" stroke="#4165bb" stroke-width="2"/><text x="56" y="55" text-anchor="middle" font-size="29" font-weight="800" fill="#4165bb">+ × ÷</text>',
+    book:'<path d="M56 23Q32 9 10 21V72Q34 62 56 77Q78 62 102 72V21Q78 9 56 23V77" fill="#dce8ff" stroke="#4165bb" stroke-width="3"/><path d="M20 34H45M20 44H45M67 34H92M67 44H92" stroke="#70b8a2" stroke-width="3"/>',
+    letters:'<rect x="10" y="14" width="92" height="65" rx="12" fill="#dce8ff"/><text x="56" y="58" text-anchor="middle" font-size="36" font-weight="800" fill="#4165bb">Aa</text>',
+    speech:'<path d="M10 15H102V62H53L32 78V62H10Z" fill="#dce8ff" stroke="#4165bb" stroke-width="3"/><path d="M25 32H86M25 44H70" stroke="#70b8a2" stroke-width="4"/>',
+    plant:'<path d="M56 78V34" stroke="#317c57" stroke-width="4"/><path d="M56 52Q17 57 20 27Q50 23 56 52M56 40Q92 42 92 12Q62 13 56 40" fill="#70b8a2" stroke="#317c57" stroke-width="2"/><circle cx="22" cy="13" r="8" fill="#f0b55a"/>',
+    car:'<path d="M10 55L21 35H84L99 55V69H10Z" fill="#dce8ff" stroke="#4165bb" stroke-width="3"/><circle cx="30" cy="69" r="9" fill="#4165bb"/><circle cx="80" cy="69" r="9" fill="#4165bb"/><path d="M28 35L36 21H70L79 35" fill="none" stroke="#4165bb" stroke-width="3"/>',
+    heart:'<path d="M56 77C43 63 14 47 14 29C14 8 43 7 56 25C69 7 98 8 98 29C98 47 69 63 56 77Z" fill="#f5a8ac" stroke="#b34a59" stroke-width="3"/><path d="M24 46H42L49 33L60 57L69 43H89" stroke="#fff" stroke-width="3" fill="none"/>',
+    flask:'<path d="M43 12H70M49 12V39L22 74Q20 79 27 79H86Q92 79 89 74L63 39V12" fill="#dce8ff" stroke="#4165bb" stroke-width="3"/><path d="M36 61H76L86 75H27Z" fill="#70b8a2"/><circle cx="55" cy="53" r="4" fill="#4165bb"/>',
+    timeline:'<path d="M15 45H98" stroke="#4165bb" stroke-width="4"/><circle cx="23" cy="45" r="8" fill="#70b8a2"/><circle cx="56" cy="45" r="8" fill="#f0b55a"/><circle cx="90" cy="45" r="8" fill="#70b8a2"/><path d="M23 31V18M56 59V74M90 31V18" stroke="#4165bb" stroke-width="2"/>',
+    globe:'<circle cx="56" cy="45" r="34" fill="#dce8ff" stroke="#4165bb" stroke-width="3"/><ellipse cx="56" cy="45" rx="15" ry="34" fill="none" stroke="#4165bb" stroke-width="2"/><path d="M22 45H90M30 25H82M30 65H82" stroke="#70b8a2" stroke-width="3"/>',
+    landscape:'<path d="M8 74L34 38L54 60L73 23L104 74Z" fill="#70b8a2" stroke="#317c57" stroke-width="2"/><circle cx="22" cy="20" r="10" fill="#f0b55a"/>',
+    logic:'<rect x="10" y="18" width="92" height="56" rx="10" fill="#dce8ff"/><text x="56" y="54" text-anchor="middle" font-size="29" font-weight="800" fill="#4165bb">? → ✓</text>'
+  };
+  return '<div class="visual-question" role="img" aria-label="Ilustração de apoio: '+label+'"><svg viewBox="0 0 112 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+drawings[type]+'</svg><div class="visual-caption"><strong>'+label+'</strong>'+hint+'</div></div>';
+}
+
+function ask(){
+  var id=run.list[run.i],q=Q[id];
+  var order=shuf(q[2].map(function(_,i){return i}));run.order=order;run.ans=false;
+  var h='<div class="top"><button class="alt" id="x" style="width:auto;padding:8px 14px;min-height:40px">Sair</button><span class="chip">'+(run.i+1)+' / '+run.list.length+'</span><span class="chip">⚡ '+run.combo+'</span></div>';
+  h+='<div class="bar"><i style="width:'+(run.i/run.list.length*100)+'%"></i></div>';
+  h+='<div class="card" style="margin-top:14px"><span class="mut">'+SUBS[q[0]]+' '+q[0]+'</span><div class="q">'+q[1]+'</div>'+visualQuestion(q);
+  order.forEach(function(o,k){h+='<button class="opt" data-k="'+k+'">'+String.fromCharCode(65+k)+") "+q[2][o]+'</button>'});
+  h+='<div id="fb"></div></div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  document.getElementById("x").onclick=home;
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){answerPick(+b.dataset.k)}});
+}
+
+function tutor(host,q,done){
+ var mission=run&&run.ans&&run.list[run.i]===Q.indexOf(q)&&document.getElementById('fb')?.contains(host)?run:null;
+ var completed=false;
+ host.innerHTML='<section class="card" style="border-color:var(--acc)"><span class="mut">💡 EXPLICAÇÃO RÁPIDA</span><div class="fb" style="background:var(--line);margin-top:10px"></div><button id="retryNow">Tentar novamente</button><div id="retryArea"></div></section>';
+ host.querySelector('.fb').textContent=q[4];
+ var retry=host.querySelector('#retryNow'), area=host.querySelector('#retryArea');
+ retry.onclick=function(){retry.remove();area.innerHTML='<h3>Agora é sua vez</h3><p></p>';area.querySelector('p').textContent=q[1];var hint=document.createElement('p');hint.className='mut';hint.setAttribute('aria-live','polite');
+ shuf(q[2].map((_,k)=>k)).forEach(k=>{var btn=document.createElement('button');btn.className='opt';btn.textContent=q[2][k];area.appendChild(btn);btn.onclick=function(){if(completed)return;if(k!==q[3]){btn.classList.add('bad');btn.disabled=true;hint.textContent='Releia a explicação acima e tente outra alternativa.';return;}completed=true;S.recovered=(S.recovered||0)+1;if(mission)mission.recovered=(mission.recovered||0)+1;save();area.innerHTML='<div class="fb ok">Aprendizado recuperado! +1 aprendizado, sem alterar sua nota.</div><button>Continuar</button>';area.querySelector('button').onclick=done;};});area.appendChild(hint);};
+ host.scrollIntoView({block:'nearest',behavior:'auto'});
+}
+
+function answerPick(k){
+  if(run.ans)return;run.ans=true;
+  var id=run.list[run.i],q=Q[id],ok=run.order[k]===q[3];
+  var opts=document.querySelectorAll(".opt");
+  Array.prototype.forEach.call(opts,function(b,j){b.disabled=true;if(j===k){b.classList.add(ok?"ok":"bad");b.appendChild(document.createTextNode(ok?" — Correta":" — Sua resposta incorreta"))}});
+  if(ok){dq().a++;run.score++;run.combo++;run.maxCombo=Math.max(run.maxCombo,run.combo);var g=10+(run.combo>=3?5:0);run.xp+=g;S.seen[id]=1}
+  else{run.combo=0;S.seen[id]=0}
+  var last=run.i===run.list.length-1;
+  save();
+  if(!ok){var fb=document.getElementById("fb");fb.innerHTML='<div class="fb bad" role="status"><b>Resposta incorreta.</b> Vamos aprender como resolver.</div><div></div>';tutor(fb.lastElementChild,q,function(){last?finish():(run.i++,ask())});return;}
+  document.getElementById("fb").innerHTML='<div class="fb pop '+(ok?"ok":"bad")+'"><b>'+(ok?(run.combo>=3?"Mandou bem! Combo "+run.combo+" 🔥":"Correto! +10 XP"):"Quase. Vai para o caderno de erros.")+'</b><br>'+q[4]+'</div>'+(!ok&&lessonFor(id)>=0?'<button class="alt" id="ls" style="margin-bottom:10px">📘 Aprender este assunto</button>':'')+'<button id="n">'+(last?"Ver resultado":"Próxima")+'</button>';
+  document.getElementById("n").onclick=function(){last?finish():(run.i++,ask())};
+  var ls=document.getElementById("ls");if(ls)ls.onclick=function(){openLesson(lessonFor(id),true)};document.getElementById("n").focus();
+}
+function finish(){
+  var n=run.list.length,perfect=run.score===n,newB=[];
+  var bonus=perfect?20:0;run.xp+=bonus;
+  S.xp+=run.xp;
+  if(run.mode==="mission"&&S.last!==day()){
+    var y=new Date();y.setDate(y.getDate()-1);
+    S.streak=(S.last===day(y))?S.streak+1:1;S.last=day();S.missions++;S.hist=S.hist||{};S.hist[day()]=1;S.xp+=15;run.xp+=15;
+  }
+  function gb(k,c){if(c&&!S.badges[k]){S.badges[k]=1;newB.push(k)}}
+  gb("first",S.missions>=1);gb("s3",S.streak>=3);gb("s7",S.streak>=7);gb("combo",run.maxCombo>=5);gb("perfect",perfect&&run.mode==="mission");
+  chk();save();
+  var msg=perfect?"Perfeito! Nenhum erro.":run.score>=n*0.6?"Boa! Os erros já foram para o caderno.":"Dia de aprender: revise os erros e tente de novo.";
+  var h='<div class="card hero pop" style="text-align:center"><div class="big">'+run.score+' / '+n+'</div><p>Nota: <strong>'+ (10*run.score/n).toFixed(2).replace('.',',') +' / 10</strong> · '+Math.round(100*run.score/n)+'% de aproveitamento</p><p>'+run.score+' acertos de primeira · '+(n-run.score)+' erros na primeira tentativa</p><div class="card" style="color:var(--ink);text-align:left"><b>🧠 Aprendizados recuperados: '+(run.recovered||0)+'</b><p class="mut">As recuperações não aumentam a nota nem o número de acertos de primeira.</p></div><h2>'+msg+'</h2><p>+'+run.xp+' XP'+(bonus?" (inclui bônus de missão perfeita)":"")+' · sequência de '+S.streak+' dia(s)</p></div>';
+  if(newB.length)h+='<div class="card pop"><b>Nova conquista!</b><div>'+newB.map(function(k){return'<span class="badge on">'+BD.filter(function(b){return b[0]===k})[0][1]+'</span>'}).join("")+'</div></div>';
+  h+='<button id="again">Jogar de novo</button><div style="height:10px"></div><button class="alt" id="h">Voltar ao início</button>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  var mode=run.mode,sub=run.list.length?Q[run.list[0]][0]:"";
+  document.getElementById("again").onclick=function(){start(mode==="sub"?"sub":mode,sub)};
+  document.getElementById("h").onclick=home;
+}
+var LS=[
+{t:"Ordem das operações",s:"Matemática",q:[0],i:["Uma conta com várias operações segue uma ordem combinada, para todo mundo chegar na mesma resposta.","A ordem: 1º parênteses, 2º potência e raiz, 3º multiplicação e divisão (da esquerda para a direita), 4º soma e subtração (da esquerda para a direita).","Por quê? Multiplicar é somar várias vezes. Em 2 + 3 × 4, o 3 × 4 é um bloco de 12 que se soma ao 2."],ex:["Resolva 40 − 2 × (3 + 5) + 12 ÷ 4",["Parênteses: 3 + 5 = 8","Multiplicação e divisão: 2 × 8 = 16 e 12 ÷ 4 = 3","Agora 40 − 16 + 3, da esquerda para a direita: 24 + 3 = 27"]],tip:"Lembre: parênteses, potência, × ÷, depois + −. O “forte” vem antes do “fraco”.",c:["Quanto vale 10 − 2 × 3?",["24","4","8","16"],1,"2 × 3 = 6 primeiro, depois 10 − 6 = 4."]},
+{t:"Frações",s:"Matemática",q:[1],i:["Fração é uma parte de um todo dividido em partes iguais. Em 3/4, o 4 (denominador) diz em quantas partes dividiu e o 3 (numerador) diz quantas você pegou.","Para somar, os denominadores precisam ser iguais. Se forem diferentes, ache o MMC e converta. Nunca some em cima com em cima e embaixo com embaixo.","A palavra “de” significa vezes: 3/4 de 40 é dividir 40 por 4 e multiplicar por 3. Para dividir frações, inverta a segunda e multiplique."],ex:["Calcule 1/2 + 1/3",["O MMC de 2 e 3 é 6","1/2 = 3/6 e 1/3 = 2/6","3/6 + 2/6 = 5/6"]],tip:"Pense em pizza: quanto mais fatias no total, menores elas são. Por isso 1/8 é menor que 1/4.",c:["Quanto é 2/5 de 30?",["6","12","15","75"],1,"30 ÷ 5 = 6 e 6 × 2 = 12."]},
+{t:"Porcentagem",s:"Matemática",q:[2],i:["Porcentagem é uma fração com denominador 100. Então 25% = 25/100 = 1/4.","Atalhos: 10% é dividir por 10, 50% é a metade, 25% é um quarto.","Desconto: calcule a porcentagem e subtraia. Aumento: calcule e some."],ex:["Uma jaqueta de R$ 80 tem 25% de desconto. Qual o preço final?",["25% = 1/4, e 80 ÷ 4 = 20","O desconto é R$ 20","Preço final: 80 − 20 = 60"]],tip:"Ache sempre 10% primeiro: 30% é 3 vezes isso e 5% é a metade.",c:["Quanto é 20% de 150?",["20","30","15","75"],1,"10% de 150 é 15, então 20% é 30."]},
+{t:"Regra de três",s:"Matemática",q:[3],i:["Regra de três serve quando duas grandezas andam juntas: se uma dobra, a outra também dobra (diretamente proporcionais).","O caminho mais seguro é achar o valor de 1 unidade. Se 3 cadernos custam 18, cada um custa 6.","Depois multiplique pela quantidade pedida. Se uma aumenta e a outra diminui (mais operários, menos dias), a proporção é inversa."],ex:["3 cadernos custam R$ 18. Quanto custam 5?",["Preço de 1: 18 ÷ 3 = 6","5 cadernos: 5 × 6 = 30"]],tip:"Pergunte: “se uma dobrar, a outra dobra ou cai pela metade?” Dobra é direta. Cai é inversa.",c:["4 pães custam R$ 6. Quanto custam 10?",["R$ 12","R$ 15","R$ 20","R$ 24"],1,"1 pão custa 1,50 e 10 pães custam 15."]},
+{t:"Equações do 1º grau",s:"Matemática",q:[4],i:["Equação é uma balança em equilíbrio. O que você faz de um lado, faz do outro.","A meta é deixar o x sozinho. Primeiro tire o número que soma ou subtrai, depois divida pelo número que multiplica o x.","Ao passar um número para o outro lado, a operação inverte: + vira −, × vira ÷."],ex:["Resolva 2x + 5 = 17",["Tire 5 dos dois lados: 2x = 12","Divida por 2: x = 6","Teste: 2 × 6 + 5 = 17 ✓"]],tip:"Sempre teste: coloque a resposta no lugar do x. Se a conta fechar, está certo.",c:["Se 3x − 4 = 11, quanto vale x?",["3","5","7","15"],1,"3x = 15, então x = 5."]},
+{t:"MMC e média",s:"Matemática",q:[5,6,34],i:["MMC é o menor número que é múltiplo de todos. Múltiplos de 6: 6, 12, 18, 24. Múltiplos de 8: 8, 16, 24. O primeiro em comum é 24.","Use o MMC para somar frações e para problemas de “quando se encontram de novo”.","Média é a soma dos valores dividida pela quantidade de valores."],ex:["Calcule a média de 6, 8, 10 e 12",["Soma: 6 + 8 + 10 + 12 = 36","São 4 valores: 36 ÷ 4 = 9"]],tip:"Na média, divida pelo número de itens, não pelo total. O total é só o primeiro passo.",c:["Qual a média de 5, 7 e 9?",["6","7","8","21"],1,"A soma é 21 e 21 ÷ 3 = 7."]},
+{t:"Pitágoras, perímetro e área",s:"Matemática",q:[7,8],i:["Perímetro é o contorno: some todos os lados. Área é o espaço dentro: retângulo = base × altura, quadrado = lado × lado.","Em um triângulo retângulo, a hipotenusa é o lado maior, oposto ao ângulo reto.","Pitágoras: hipotenusa² = cateto² + cateto²."],ex:["Catetos 3 e 4. Qual a hipotenusa?",["3² + 4² = 9 + 16 = 25","A raiz quadrada de 25 é 5"]],tip:"Trios famosos: 3-4-5, 6-8-10 e 5-12-13. Perímetro é a cerca; área é a grama.",c:["Qual a área de um retângulo de 8 cm por 5 cm?",["13 cm²","26 cm²","40 cm²","80 cm²"],2,"Base × altura: 8 × 5 = 40."]},
+{t:"Classes de palavras e concordância",s:"Português",q:[9,10],i:["Substantivo nomeia (casa). Adjetivo caracteriza o substantivo (casa antiga). Verbo indica ação ou estado. Advérbio modifica verbo, adjetivo ou outro advérbio.","Concordância: o verbo combina com o sujeito. Pergunte “quem faz a ação?”. Em “Os alunos chegaram”, o sujeito é plural.","Exceção que cai muito: haver no sentido de existir e fazer indicando tempo ficam no singular. Houve problemas. Faz dois anos."],ex:["Corrija: “Haviam muitas pessoas na fila.”",["Haver aqui significa existir","Haver com sentido de existir é impessoal, então fica no singular","Correto: Havia muitas pessoas na fila"]],tip:"Troque por “existir”. Se a frase continuar fazendo sentido, “haver” fica no singular.",c:["Qual frase está correta?",["Fazem dois meses","Faz dois meses","Houveram festas","Haviam festas"],1,"Fazer indicando tempo fica no singular."]},
+{t:"Acentos e figuras de linguagem",s:"Português",q:[11,12],i:["Oxítonas (última sílaba forte) terminadas em a, e, o (com ou sem s) levam acento: café, sofá, avô.","Proparoxítonas sempre levam acento: médico, lâmpada. Paroxítonas levam acento quando terminam em ditongo, i, l, r, x, ão, um, entre outros.","Metáfora é igualdade direta: “seus olhos são estrelas”. Comparação usa “como”. Hipérbole exagera. Ironia diz o contrário do que quer dizer."],ex:["Por que “café” leva acento?",["A sílaba mais forte é “fé”, a última: oxítona","Termina em e, que está na regra das oxítonas","Logo, leva acento"]],tip:"Metáfora é “é”. Comparação é “como”. Proparoxítona: todas têm acento.",c:["“Estou morrendo de fome” é uma:",["Metáfora","Hipérbole","Ironia","Comparação"],1,"Exagera a fome para dar ênfase: hipérbole."]},
+{t:"Verbos e discurso indireto",s:"Português",q:[13,14],i:["O verbo tem tempo: presente (estudo), pretérito (estudei, estudava) e futuro (estudarei). Palavras como ontem, hoje e amanhã ajudam.","Discurso direto reproduz a fala com travessão: Maria disse: — Estou cansada.","No indireto, quem conta a história reporta a fala: Maria disse que estava cansada. O presente costuma virar pretérito."],ex:["Passe para o indireto: Pedro disse: — Vou viajar amanhã.",["Tire o travessão e use “que”","Vou viajar vira ia viajar","Pedro disse que ia viajar no dia seguinte"]],tip:"No indireto, o tempo “recua um passo” e o travessão desaparece.",c:["“Nós estudamos ontem” está em qual tempo?",["Presente","Pretérito","Futuro","Imperativo"],1,"Ontem indica passado: pretérito."]},
+{t:"Como interpretar um texto",s:"Português",q:[15],i:["Leia a pergunta primeiro e depois o texto. Assim você sabe o que procurar.","Pergunta de informação: a resposta está escrita. Inferência: o texto não diz, mas dá pistas.","A alternativa certa é a que o texto sustenta, não a que parece verdade no mundo real."],ex:["Texto: “Abrirá aos sábados para atender quem trabalha na semana.” Por que abrirá?",["Procure a palavra “para”, que indica finalidade","A finalidade é atender quem trabalha na semana","Resposta: para atender quem trabalha"]],tip:"Sublinhe o que a pergunta pede (motivo, tema, intenção) e redobre a atenção com “exceto” e “não”.",c:["Em “abrirá para atender”, a palavra “para” indica:",["Finalidade","Lugar","Tempo","Dúvida"],0,"Ela introduz o objetivo da ação."]},
+{t:"Matéria e transformações",s:"Ciências",q:[16,17],i:["Estados: sólido (forma fixa), líquido (toma a forma do recipiente) e gasoso (se espalha). Mudanças: fusão (sólido para líquido), solidificação, vaporização e condensação.","Transformação física muda forma ou estado, mas a substância continua a mesma: gelo derretendo.","Transformação química cria substâncias novas: papel queimando, ferro enferrujando. Sinais: mudança de cor, gás, luz ou cheiro."],ex:["Queimar madeira é transformação física ou química?",["Surgem cinzas e fumaça","Substâncias novas apareceram","Portanto, é química"]],tip:"Dá para voltar atrás fácil? Geralmente é física. Surgiu algo novo? É química.",c:["Água virando vapor é:",["Fusão","Vaporização","Solidificação","Reação química"],1,"Líquido para gás é vaporização, e a água continua sendo água."]},
+{t:"Digestão, fotossíntese e cadeia alimentar",s:"Ciências",q:[18,19,21],i:["Digestão: boca, esôfago, estômago, intestino delgado (absorve nutrientes) e intestino grosso (absorve água).","Fotossíntese: a planta absorve gás carbônico e água, usa a luz do Sol, produz glicose e libera oxigênio.","Cadeia alimentar: começa no produtor (planta), segue para os consumidores (herbívoros e carnívoros), e os decompositores fecham o ciclo."],ex:["Na cadeia capim → gafanhoto → sapo, quem é o produtor e quem é o consumidor secundário?",["Produtor faz o próprio alimento: capim","Consumidor primário come o produtor: gafanhoto","Consumidor secundário come o primário: sapo"]],tip:"A seta aponta para quem come: capim → gafanhoto significa que o gafanhoto come o capim.",c:["Qual processo libera oxigênio?",["Fotossíntese","Respiração","Digestão","Decomposição"],0,"A planta libera oxigênio ao fazer fotossíntese."]},
+{t:"Velocidade média",s:"Ciências",q:[20],i:["Velocidade média = distância ÷ tempo. As unidades mais comuns são km/h e m/s.","A fórmula vira outras: distância = velocidade × tempo, e tempo = distância ÷ velocidade.","Para transformar m/s em km/h, multiplique por 3,6."],ex:["Um carro percorre 120 km em 2 horas. Qual a velocidade média?",["Distância: 120 km. Tempo: 2 h","120 ÷ 2 = 60","Velocidade: 60 km/h"]],tip:"Desenhe um triângulo com D em cima e V e T embaixo. Cubra o que quer achar.",c:["Um ciclista anda a 15 km/h por 2 horas. Qual a distância?",["7,5 km","17 km","30 km","45 km"],2,"Distância = 15 × 2 = 30 km."]},
+{t:"Brasil e Revolução Industrial",s:"História",q:[22,23,24,25,26],i:["Linha do tempo do Brasil: Independência em 1822 (Dom Pedro I), Lei Áurea em 1888, República em 1889, Era Vargas a partir de 1930 e Constituição em 1988.","Causa e consequência: a abolição e a república vieram da crise do Império, com o desgaste da monarquia e o fim da escravidão.","A Revolução Industrial começou na Inglaterra no século XVIII, com máquinas a vapor e fábricas, o crescimento das cidades e o surgimento dos operários."],ex:["Coloque em ordem: Lei Áurea, Independência, República",["A Independência veio primeiro: 1822","Depois a Lei Áurea: 1888","Por último a República: 1889"]],tip:"Memorize: 1822 independência, 1888 abolição, 1889 república.",c:["A Lei Áurea é de qual ano?",["1822","1888","1889","1930"],1,"Foi assinada em 13 de maio de 1888."]},
+{t:"Mapas, biomas e energia",s:"Geografia",q:[27,28,29,30,31],i:["O Equador separa os hemisférios norte e sul. Greenwich separa leste e oeste. Latitude é norte-sul e longitude é leste-oeste.","Escala 1:100.000 significa que 1 cm no mapa vale 100.000 cm reais, ou seja, 1 km.","A Amazônia é o maior bioma brasileiro. O Sudeste é a região mais populosa. Energias renováveis: solar, eólica e hidráulica."],ex:["Escala 1:50.000. Quanto valem 4 cm no mapa?",["1 cm vale 50.000 cm","4 cm valem 200.000 cm","200.000 cm = 2 km"]],tip:"Para ir de cm a km, corte 5 zeros: 100.000 cm = 1 km.",c:["Qual destas é fonte de energia renovável?",["Petróleo","Carvão","Solar","Gás natural"],2,"A luz do Sol não se esgota."]},
+{t:"Sequências e lógica",s:"Lógica",q:[32,33],i:["Em sequências, descubra a regra: soma, multiplicação ou um padrão entre as diferenças.","Exemplos: 2, 4, 8, 16 dobra a cada passo. 3, 6, 9 soma 3.","Dedução: se “todo A é B” e “C é A”, então “C é B”."],ex:["Complete: 5, 8, 11, 14, ...",["A diferença entre termos vizinhos é 3","Regra: somar 3","14 + 3 = 17"]],tip:"Calcule as diferenças entre vizinhos. Se forem iguais, é soma. Se mudarem, teste multiplicação.",c:["Complete: 1, 3, 9, 27, ...",["54","81","36","30"],1,"Cada termo triplica: 27 × 3 = 81."]}
+];
+var LD=null;
+function lessonFor(id){if(Q[id]&&Q[id][5]!==undefined)return Q[id][5];for(var i=0;i<LS.length;i++){if(LS[i].q.indexOf(id)>=0)return i}return -1}
+function lessonList(){
+  S.learned=S.learned||{};
+  var h='<div class="top"><button class="alt" id="b" style="width:auto;padding:8px 14px;min-height:40px">Voltar</button><span class="chip">'+Object.keys(S.learned).length+'/'+LS.length+' lições</span></div><h2 style="margin-bottom:12px">Aprenda o assunto</h2><p class="mut">Cada lição tem ideias curtas, um exemplo passo a passo, um desafio e um truque de memória.</p>';
+  LS.forEach(function(l,i){h+='<button class="opt" data-i="'+i+'">'+(S.learned[i]?"✅ ":"📘 ")+l.t+'<br><span class="mut">'+l.s+'</span></button>'});
+  app.innerHTML=h;window.scrollTo(0,0);
+  document.getElementById("b").onclick=home;
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){openLesson(+b.dataset.i,false)}});
+}
+function openLesson(i,fq){
+  var l=LS[i],sc=[];
+  l.i.forEach(function(t,k){sc.push({y:"i",t:t,n:k+1})});
+  sc.push({y:"x"});sc.push({y:"c"});sc.push({y:"t"});
+  LD={i:i,sc:sc,k:0,fq:fq,r:0};lrender();
+}
+function lback(){if(LD.fq&&run)ask();else lessonList()}
+function lnext(){LD.k++;LD.r=0;lrender()}
+function lrender(){
+  var l=LS[LD.i],s=LD.sc[LD.k],n=LD.sc.length,btn="";
+  var h='<div class="top"><button class="alt" id="b" style="width:auto;padding:8px 14px;min-height:40px">Sair</button><span class="chip">'+l.t+'</span></div><div class="bar"><i style="width:'+(LD.k/n*100)+'%"></i></div><div class="card pop" style="margin-top:14px">';
+  if(s.y==="i"){h+='<span class="mut">Ideia '+s.n+' de '+l.i.length+'</span><div class="q" style="font-weight:500">'+s.t+'</div>';btn="Entendi"}
+  else if(s.y==="x"){
+    h+='<span class="mut">Exemplo passo a passo</span><div class="q">'+l.ex[0]+'</div><p class="mut">Tente pensar sozinho antes de abrir cada passo. Tentar primeiro ajuda a lembrar depois.</p>';
+    for(var j=0;j<LD.r;j++){h+='<div class="fb ok"><b>Passo '+(j+1)+':</b> '+l.ex[1][j]+'</div>'}
+    btn=LD.r<l.ex[1].length?"Mostrar passo "+(LD.r+1):"Entendi, vamos praticar";
+  }
+  else if(s.y==="c"){
+    h+='<span class="mut">Sua vez</span><div class="q">'+l.c[0]+'</div>'+visualQuestion([l.s,l.c[0]]);
+    l.c[1].forEach(function(o,k){h+='<button class="opt" data-k="'+k+'">'+String.fromCharCode(65+k)+") "+o+'</button>'});
+    h+='<div id="fb"></div>';
+  }
+  else{h+='<span class="mut">Truque de memória</span><div class="q">💡 '+l.tip+'</div>';btn="Concluir lição"+(S.learned&&S.learned[LD.i]?"":" (+20 XP)")}
+  if(btn)h+='<button id="go">'+btn+'</button>';
+  h+='</div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  document.getElementById("b").onclick=lback;
+  var go=document.getElementById("go");
+  if(go){go.onclick=function(){
+    if(s.y==="x"&&LD.r<l.ex[1].length){LD.r++;lrender()}
+    else if(s.y==="t"){S.learned=S.learned||{};if(!S.learned[LD.i]){S.learned[LD.i]=1;S.xp+=20}dq().l++;chk();save();lback()}
+    else lnext()}}
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){
+    var k=+b.dataset.k,ok=k===l.c[2];
+    Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(x,j){x.disabled=true;if(j===k)x.classList.add(ok?"ok":"bad")});
+    document.getElementById("fb").innerHTML='<div class="fb pop '+(ok?"ok":"bad")+'"><b>'+(ok?"Isso mesmo!":"Quase.")+'</b> '+l.c[3]+'</div><button id="go2">Continuar</button>';
+    document.getElementById("go2").textContent=ok?"Continuar":"Tentar novamente";document.getElementById("go2").onclick=ok?lnext:lrender;document.getElementById("go2").focus()}});
+}
+var FC=[["Independência do Brasil","1822"],["Lei Áurea","1888"],["Proclamação da República","1889"],["Início da Era Vargas","1930"],["Constituição Cidadã","1988"],["Fotossíntese","Planta + luz do Sol → glicose + oxigênio"],["Fusão","Sólido → líquido"],["Vaporização","Líquido → gás"],["Produtor na cadeia alimentar","Faz o próprio alimento (a planta)"],["Linha do Equador","Separa hemisférios norte e sul"],["Escala 1:100.000","1 cm no mapa = 1 km"],["Maior bioma do Brasil","Amazônia"],["Hipotenusa","Lado maior do triângulo retângulo"],["Média","Soma ÷ quantidade de valores"],["MMC","Menor múltiplo comum"],["Metáfora","Comparação sem usar “como”"],["Oxítona terminada em e","Leva acento (café)"],["Velocidade média","Distância ÷ tempo"],["Teorema de Pitágoras","h² = c² + c²"],["Região mais populosa do Brasil","Sudeste"]];
+function dq(){if(!S.dq||S.dq.d!==day())S.dq={d:day(),a:0,l:0,g:0,c:0};return S.dq}
+function chk(){var D=dq();if(!D.c&&D.a>=8&&D.l>=1&&D.g>=1){D.c=1;S.xp+=25;S.badges.dq=1}}
+var T=null;
+function stopT(){if(T){clearInterval(T);T=null}}
+function out(){stopT();home()}
+function mg(xp,msg,again){
+  dq().g++;S.xp+=xp;chk();save();
+  app.innerHTML='<div class="card hero pop" style="text-align:center"><div class="big">+'+xp+' XP</div><h2>'+msg+'</h2></div><button id="ag">Jogar de novo</button><div style="height:10px"></div><button class="alt" id="h">Voltar ao início</button>';
+  window.scrollTo(0,0);
+  document.getElementById("ag").onclick=again;document.getElementById("h").onclick=home;
+}
+function flash(){
+  stopT();regen();
+  var left=60,sc=0,id=0,order=[],lock=false,paused=false,active=true;
+  function nq(){id=rotation(Q.map((_,i)=>i),1,"flash")[0];order=shuf(Q[id][2].map(function(_,i){return i}));lock=false;draw()}
+  function draw(){
+    var q=Q[id];
+    var h='<div class="top"><button class="alt" id="x" style="width:auto;padding:8px 14px;min-height:40px">Sair</button><span class="chip" id="tm">⏱️ '+left+'s</span><span class="chip">✅ '+sc+'</span></div><div class="card"><span class="mut">⚡ Relâmpago · '+SUBS[q[0]]+' '+q[0]+'</span><div class="q">'+q[1]+'</div>'+visualQuestion(q);
+    order.forEach(function(o,k){h+='<button class="opt" data-k="'+k+'">'+q[2][o]+'</button>'});
+    app.innerHTML=h+'</div>';
+    document.getElementById("x").onclick=function(){active=false;save();out()};
+    Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){
+      if(lock)return;lock=true;var k=+b.dataset.k,ok=order[k]===q[3];
+      if(ok){sc++;dq().a++;S.seen[id]=1;b.classList.add("ok")}else{S.seen[id]=0;b.classList.add("bad")}
+      if(ok){save();setTimeout(function(){if(active&&left>0)nq()},350)}else{save();paused=true;document.querySelectorAll(".opt").forEach(x=>x.disabled=true);var h=document.createElement("div");app.appendChild(h);h.innerHTML='<div class="fb bad" role="status">Resposta incorreta. Cronômetro pausado para aprender.</div><div></div>';tutor(h.lastElementChild,q,function(){if(active){paused=false;nq()}})}}});
+  }
+  nq();
+  T=setInterval(function(){
+    if(paused)return;left--;var tm=document.getElementById("tm");if(tm)tm.textContent="⏱️ "+left+"s";
+    if(left<=0){active=false;stopT();var xp=sc*2,msg;
+      if(sc>(S.rec||0)){S.rec=sc;msg="Novo recorde: "+sc+" acertos!"}else msg=sc+" acertos (recorde: "+S.rec+")";
+      if(sc>=10)S.badges.rel=1;mg(xp,msg,flash)}
+  },1000);
+}
+function cards(){
+  var queue=shuf(FC.map(function(_,i){return i})).slice(0,10).map(function(i){return{i:i,r:0}}),total=queue.length,first=0,flip=false;
+  function draw(){
+    if(!queue.length){mg(5+2*first,first+" de "+total+" de primeira. Cartas erradas voltaram até você acertar.",cards);return}
+    var c=queue[0],f=FC[c.i];
+    var h='<div class="top"><button class="alt" id="x" style="width:auto;padding:8px 14px;min-height:40px">Sair</button><span class="chip">🃏 '+queue.length+' restantes</span></div><div class="card pop" style="text-align:center;min-height:200px"><span class="mut">Tente lembrar antes de virar</span><div class="q" style="font-size:24px;margin-top:20px">'+f[0]+'</div>';
+    if(flip)h+='<div class="fb ok" style="font-size:19px">'+f[1]+'</div>';
+    h+='</div>';
+    h+=flip?'<div class="grid"><button id="no" class="alt">Ainda não 🔁</button><button id="yes">Sabia ✅</button></div>':'<button id="fl">Virar carta</button>';
+    app.innerHTML=h;window.scrollTo(0,0);
+    document.getElementById("x").onclick=home;
+    if(!flip)document.getElementById("fl").onclick=function(){flip=true;draw()};
+    else{
+      document.getElementById("yes").onclick=function(){if(!c.r)first++;queue.shift();flip=false;draw()};
+      document.getElementById("no").onclick=function(){c.r=1;queue.push(queue.shift());flip=false;draw()};
+    }
+  }
+  draw();
+}
+function pairs(){
+  var P=shuf(FC.map(function(_,i){return i})).slice(0,5),L=shuf(P),R=shuf(P),sel=-1,done={},err=0,bad=-1;
+  function draw(){
+    var h='<div class="top"><button class="alt" id="x" style="width:auto;padding:8px 14px;min-height:40px">Sair</button><span class="chip">🔗 Erros: '+err+'</span></div><p class="mut">Toque em um termo e depois no significado que combina.</p><div class="grid">';
+    for(var k=0;k<5;k++){
+      var a=L[k],b=R[k];
+      h+='<button class="opt'+(done[a]?" ok":"")+'" data-l="'+a+'" style="font-size:15px;'+(sel===a?"border-color:var(--acc);border-width:4px":"")+'"'+(done[a]?" disabled":"")+'>'+FC[a][0]+'</button>';
+      h+='<button class="opt'+(done[b]?" ok":bad===b?" bad":"")+'" data-r="'+b+'" style="font-size:15px"'+(done[b]?" disabled":"")+'>'+FC[b][1]+'</button>';
+    }
+    app.innerHTML=h+'</div>';window.scrollTo(0,0);
+    document.getElementById("x").onclick=home;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-l]"),function(b){b.onclick=function(){sel=+b.dataset.l;bad=-1;draw()}});
+    Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(b){b.onclick=function(){
+      if(sel<0)return;var r=+b.dataset.r;
+      if(r===sel){done[r]=1;sel=-1;bad=-1;if(Object.keys(done).length===5){if(!err)S.badges.par=1;mg(Math.max(5,20-err*3),err?"Terminou com "+err+" erro(s)":"Sem erros! 🧠",pairs);return}}
+      else{err++;bad=r}
+      draw()}});
+  }
+  draw();
+}
+function arenaHtml(){
+  var D=dq(),qs=[["Acertar 8 questões",D.a,8],["Fazer 1 lição",D.l,1],["Jogar 1 minigame",D.g,1]];
+  var h='<div class="card"><b>🎁 Desafios do dia</b>';
+  qs.forEach(function(q){var ok=q[1]>=q[2];h+='<div style="margin-top:6px">'+(ok?"✅":"⬜")+" "+q[0]+' <span class="mut">('+Math.min(q[1],q[2])+"/"+q[2]+')</span></div>'});
+  h+='<p class="mut" style="margin:8px 0 0">'+(D.c?"Bônus de +25 XP resgatado hoje!":"Complete os 3 e ganhe +25 XP de bônus.")+'</p></div>';
+  h+='<div class="card"><b>🎮 Arena</b><p class="mut" style="margin:4px 0 10px">Jeitos diferentes de fixar o conteúdo.</p><button class="alt" id="g1" style="margin-bottom:8px">⚡ Relâmpago: 60s'+(S.rec?" (recorde "+S.rec+")":"")+'</button><button class="alt" id="g2" style="margin-bottom:8px">🃏 Cartas de memória</button><button class="alt" id="g3">🔗 Jogo de pares</button></div>';
+  return h;
+}
+function arenaBind(){
+  document.getElementById("g1").onclick=flash;document.getElementById("g2").onclick=cards;document.getElementById("g3").onclick=pairs;
+}
+
+var contextEdits={"0": "Em uma feira escolar, uma equipe recebe 8 pontos pela apresentação e 4 pontos por cada uma das 3 tarefas realizadas. Qual é o valor da expressão 8 + 4 × 3?", "1": "Uma escola dispõe de 40 vagas para uma oficina. Três quartos das vagas foram preenchidos. Quantos estudantes se inscreveram?", "2": "Durante uma campanha de consumo consciente, uma loja anuncia uma jaqueta de R$ 80,00 com desconto de 25%. Qual será o valor pago pelo consumidor?", "3": "Para montar kits escolares, uma instituição compra 3 cadernos por R$ 18,00. Mantido o preço unitário, quanto pagará por 5 cadernos?", "4": "Em uma atividade, o dobro de um número de pontos, acrescido de 5, resulta em 17. Representando esse número por x, qual é a solução de 2x + 5 = 17?", "5": "Dois ônibus partem juntos de um terminal. Um retorna a cada 6 minutos e outro a cada 8 minutos. Após quantos minutos voltarão a coincidir?", "6": "Uma estação registrou temperaturas de 6, 8, 10 e 12 °C em quatro horários. Qual foi a média das temperaturas registradas?", "7": "Uma maquete de rampa forma um triângulo retângulo com catetos de 3 cm e 4 cm. Qual é o comprimento da rampa, em centímetros?", "8": "Uma horta quadrada tem lado de 7 cm em uma maquete. Qual é o comprimento total da cerca na maquete?", "9": "Leia o trecho de uma descrição de patrimônio: “A casa era antiga”. Nesse contexto, a palavra antiga pertence a qual classe gramatical?", "10": "Na revisão de um jornal escolar, os estudantes precisam identificar a frase que atende à norma-padrão. Assinale a alternativa correta.", "11": "Ao revisar um cardápio, um estudante encontra quatro palavras. Qual delas deve receber acento gráfico?", "12": "Em um poema, o autor escreve “Seus olhos são duas estrelas”. Qual recurso expressivo foi empregado?", "16": "Em um experimento, cubos de gelo são deixados à temperatura ambiente até se tornarem água líquida. Como se denomina essa mudança de estado?", "17": "Uma turma observa quatro processos cotidianos. Em qual deles ocorre formação de novas substâncias?", "18": "Após uma refeição, os nutrientes passam do sistema digestório para a circulação. Em qual órgão ocorre a maior parte dessa absorção?", "19": "Em um ecossistema, foi registrada a cadeia alimentar capim → gafanhoto → sapo → cobra. Qual organismo ocupa o primeiro nível trófico?", "20": "Um veículo de transporte escolar percorre 120 km em 2 horas. Desconsiderando as variações de velocidade, qual é sua velocidade média?", "21": "Em uma estufa iluminada, plantas realizam fotossíntese. Qual gás é utilizado nesse processo como fonte de carbono?", "26": "A mecanização da produção têxtil e o uso de máquinas a vapor transformaram o trabalho no século XVIII. Em qual país teve início esse processo?", "28": "Em um mapa de planejamento urbano, a escala indicada é 1:100.000. Uma distância de 1 cm no mapa corresponde a qual distância real?", "31": "Uma cidade pretende reduzir sua dependência de combustíveis fósseis. Entre as fontes abaixo, qual é renovável?", "34": "Uma cooperativa registrou vendas de arroz de 10 kg, 14 kg e 12 kg em três dias consecutivos. Qual foi a média diária de vendas?"}; Object.keys(contextEdits).forEach(function(k){Q[k][1]=contextEdits[k]});
+var fifth=["48", "35", "R$ 20,00", "R$ 36,00", "12", "14", "12", "8 cm", "35 cm", "pronome", "Existe muitas vagas.", "escola", "Eufemismo", "Futuro do pretérito", "Maria disse que estará cansada.", "Para reduzir o atendimento", "Sublimação", "Água congelando", "Pâncreas", "Todos os organismos", "30 km/h", "Hélio", "1831", "1871", "1891", "Revolução de 1924", "Alemanha", "Círculos polares", "1000 km", "Pantanal", "Centro-Oeste", "Diesel", "64", "Mimi é vegetal", "18 kg", "29", "24 m²", "45", "R$ 240", "1", "16", "meninos jogaram", "mau", "Pedro venha cá,", "cidadãoes", "Expositivo", "exceçãu", "rapidamente li", "Estômago", "Areia com pedras", "Produzir bile", "Comensalismo", "Vidro", "Micro-ondas", "Os vikings", "1600", "Tratados comerciais", "Restaurou a monarquia", "Guerra da Coreia", "Portugal e Espanha", "No hemisfério ocidental apenas", "Vegetação de tundra", "Redução automática do trânsito", "16h", "Pesca industrial", "Centro-Oeste", "36", "Todas têm a mesma altura", "45%", "Terça"]; Q.forEach(function(q,i){if(fifth[i]&&!q[2].includes(fifth[i]))q[2].push(fifth[i]);else if(q[2].length===4)q[2].push("Nenhuma das alternativas anteriores");});
+var ADV=Q.length;
+Q=Q.concat([["Matemática", "Uma bicicleta de R$ 800 recebe desconto de 15%. No pagamento parcelado, acrescentam-se 10% sobre o preço com desconto. Qual o valor final?", ["R$ 748", "R$ 760", "R$ 680", "R$ 792", "R$ 720"], 0, "Primeiro: 800 × 0,85 = 680. Depois: 680 × 1,10 = 748.", 2], ["Matemática", "Uma cisterna de 2400 litros está com 3/5 da capacidade. Retiram-se 25% da água presente. Quantos litros restam?", ["1080", "1800", "1440", "840", "960"], 0, "2400 × 3/5 = 1440. Restam 75% de 1440: 1080.", 1], ["Matemática", "Um jardim retangular de 12 m por 8 m terá um caminho interno de 1 m de largura junto a todos os lados. Qual a área do caminho?", ["36 m²", "40 m²", "60 m²", "20 m²", "44 m²"], 0, "Área total: 96. Interior: (12−2) × (8−2) = 60. Diferença: 36.", 6], ["Matemática", "Seis máquinas iguais produzem 900 peças em cinco horas. Com duas máquinas paradas, quantas peças serão produzidas em oito horas?", ["960", "1440", "600", "1200", "720"], 0, "Cada máquina produz 900 ÷ 30 = 30 peças por hora. 4 × 8 × 30 = 960.", 3], ["Matemática", "Uma turma obteve média 6,5 em quatro avaliações. Qual nota precisa obter na quinta para atingir média 7?", ["9", "7", "8", "8,5", "10"], 0, "Soma atual: 26. Soma necessária: 35. Diferença: 9.", 5], ["Português", "Leia: “A praça ganhou iluminação nova. Ainda assim, poucos moradores passaram a frequentá-la à noite.” A expressão “ainda assim” estabelece qual relação?", ["Concessão", "Causa", "Finalidade", "Conclusão", "Condição"], 0, "A segunda informação contraria a expectativa criada pela primeira: relação concessiva.", -1], ["Português", "Leia: “Não faltavam livros à biblioteca; faltava tempo aos leitores.” O contraste sugere que o principal obstáculo à leitura era:", ["A disponibilidade de tempo", "A ausência de acervo", "O preço dos livros", "A qualidade dos textos", "A localização da biblioteca"], 0, "O paralelismo contrapõe livros disponíveis à falta de tempo dos leitores.", 10], ["Português", "Em “Embora os dados sejam preliminares, a equipe decidiu divulgá-los”, a substituição que preserva o sentido é:", ["Mesmo que os dados sejam preliminares", "Porque os dados são preliminares", "Assim que os dados forem preliminares", "Desde que os dados sejam preliminares", "Como os dados são preliminares"], 0, "Embora e mesmo que introduzem concessão.", -1], ["Português", "Leia: “A cidade cresceu sobre o rio, até que o rio voltou a ocupar a cidade.” Em contexto de enchentes, a frase sugere:", ["A ocupação urbana de áreas naturalmente inundáveis", "O desaparecimento definitivo do rio", "A redução das chuvas", "A construção de uma cidade flutuante", "A ausência de intervenção humana"], 0, "A inversão das ações sugere que a urbanização ocupou áreas sujeitas a inundação.", 10], ["Ciências", "Dois recipientes iguais recebem água à mesma temperatura. Um é envolvido em lã. Após 30 minutos, a água desse recipiente está mais quente. Qual conclusão é sustentada?", ["A lã reduz a transferência de calor", "A lã produz calor continuamente", "A água envolvida não perde energia", "A lã aumenta a evaporação", "A temperatura externa aumentou"], 0, "A lã atua como isolante térmico, diminuindo a taxa de perda de calor.", -1], ["Ciências", "Em um lago, fertilizantes aumentam a população de algas. Após a morte dessas algas, peixes começam a morrer. Qual mecanismo explica o fenômeno?", ["Decomposição consome oxigênio dissolvido", "Algas impedem a gravidade", "Fertilizantes eliminam toda bactéria", "A água perde todos os sais", "Peixes deixam de respirar por excesso de luz"], 0, "O excesso de nutrientes favorece algas; sua decomposição por microrganismos consome oxigênio.", -1], ["Ciências", "Um ciclista percorre 12 km em 30 minutos e retorna pelo mesmo trajeto em 60 minutos. Qual sua rapidez média no percurso completo?", ["16 km/h", "18 km/h", "12 km/h", "24 km/h", "8 km/h"], 0, "Distância total 24 km; tempo total 1,5 h. 24 ÷ 1,5 = 16.", 13], ["Ciências", "Uma planta é mantida no escuro por dois dias, com água e temperatura adequadas. Qual processo fica diretamente limitado pela ausência de luz?", ["Produção de açúcares pela fotossíntese", "Absorção de água pelas raízes", "Respiração celular", "Transporte de sais minerais", "Decomposição de matéria orgânica"], 0, "A fotossíntese depende de energia luminosa; a respiração continua.", 12], ["História", "A abolição de 1888 não foi acompanhada de ampla distribuição de terras ou políticas de integração. Qual consequência histórica essa situação ajuda a explicar?", ["Persistência de desigualdades sociais e raciais", "Fim imediato da desigualdade", "Retorno oficial da escravidão", "Extinção do trabalho assalariado", "Universalização imediata da educação"], 0, "A liberdade jurídica não garantiu acesso a terra, educação ou trabalho digno.", 14], ["História", "A mecanização das fábricas na Revolução Industrial contribuiu diretamente para:", ["Expansão do trabalho assalariado urbano", "Desaparecimento das cidades", "Retorno generalizado ao artesanato", "Fim da divisão do trabalho", "Redução universal da jornada"], 0, "As fábricas concentraram trabalhadores e ampliaram a urbanização.", 14], ["Geografia", "Em um mapa de escala 1:250.000, uma estrada mede 7,2 cm. Qual a distância real?", ["18 km", "1,8 km", "180 km", "28,8 km", "72 km"], 0, "1 cm corresponde a 2,5 km. 7,2 × 2,5 = 18.", 15], ["Geografia", "Uma cidade substitui áreas verdes por asfalto e concreto. Qual combinação de efeitos é mais provável?", ["Maior escoamento superficial e aumento da temperatura", "Maior infiltração e menor temperatura", "Menor escoamento e maior infiltração", "Menor risco de enchentes e maior umidade do solo", "Aumento da vegetação e redução do calor"], 0, "Impermeabilização reduz infiltração; superfícies urbanas favorecem ilhas de calor.", -1], ["Lógica", "Uma sequência começa em 3, 7, 15, 31, 63. Mantendo a regra, qual o próximo termo?", ["127", "125", "126", "95", "129"], 0, "Cada termo é o anterior multiplicado por 2, mais 1: 63 × 2 + 1 = 127.", 16], ["Lógica", "Todos os alunos do grupo A estudam inglês. Alguns alunos que estudam inglês praticam esportes. O que se pode concluir necessariamente?", ["Todos do grupo A estudam inglês", "Todos do grupo A praticam esportes", "Nenhum do grupo A pratica esportes", "Algum do grupo A pratica esportes", "Todos os esportistas pertencem ao grupo A"], 0, "A interseção entre esportistas e estudantes de inglês não garante interseção com o grupo A.", 16], ["Lógica", "Uma senha tem dois algarismos distintos escolhidos entre 1, 2, 3 e 4. Quantas senhas diferentes podem ser formadas?", ["12", "6", "8", "16", "24"], 0, "Há 4 escolhas para o primeiro algarismo e 3 para o segundo: 4 × 3 = 12.", -1]]);
+Q=Q.concat([["Matemática", "Uma cooperativa compra equipamento por R$ 200. Recebe desconto de 15% e paga frete equivalente a 20% do valor com desconto. Qual o gasto total?", ["R$ 204,00", "R$ 200,00", "R$ 170,00", "R$ 240,00", "R$ 219,00"], 0, "Após desconto: R$ 170,00. Acrescente 20% sobre esse valor: R$ 204,00.", 2], ["Matemática", "Uma cooperativa compra equipamento por R$ 240. Recebe desconto de 25% e paga frete equivalente a 10% do valor com desconto. Qual o gasto total?", ["R$ 198,00", "R$ 240,00", "R$ 180,00", "R$ 264,00", "R$ 213,00"], 0, "Após desconto: R$ 180,00. Acrescente 10% sobre esse valor: R$ 198,00.", 2], ["Matemática", "Uma cooperativa compra equipamento por R$ 280. Recebe desconto de 15% e paga frete equivalente a 10% do valor com desconto. Qual o gasto total?", ["R$ 261,80", "R$ 280,00", "R$ 238,00", "R$ 308,00", "R$ 276,80"], 0, "Após desconto: R$ 238,00. Acrescente 10% sobre esse valor: R$ 261,80.", 2], ["Matemática", "Uma cooperativa compra equipamento por R$ 320. Recebe desconto de 25% e paga frete equivalente a 20% do valor com desconto. Qual o gasto total?", ["R$ 288,00", "R$ 320,00", "R$ 240,00", "R$ 384,00", "R$ 303,00"], 0, "Após desconto: R$ 240,00. Acrescente 20% sobre esse valor: R$ 288,00.", 2], ["Matemática", "Uma cooperativa compra equipamento por R$ 360. Recebe desconto de 15% e paga frete equivalente a 10% do valor com desconto. Qual o gasto total?", ["R$ 336,60", "R$ 360,00", "R$ 306,00", "R$ 396,00", "R$ 351,60"], 0, "Após desconto: R$ 306,00. Acrescente 10% sobre esse valor: R$ 336,60.", 2], ["Matemática", "Uma cooperativa compra equipamento por R$ 400. Recebe desconto de 25% e paga frete equivalente a 10% do valor com desconto. Qual o gasto total?", ["R$ 330,00", "R$ 400,00", "R$ 300,00", "R$ 440,00", "R$ 345,00"], 0, "Após desconto: R$ 300,00. Acrescente 10% sobre esse valor: R$ 330,00.", 2], ["Matemática", "Uma cooperativa compra equipamento por R$ 440. Recebe desconto de 15% e paga frete equivalente a 20% do valor com desconto. Qual o gasto total?", ["R$ 448,80", "R$ 440,00", "R$ 374,00", "R$ 528,00", "R$ 463,80"], 0, "Após desconto: R$ 374,00. Acrescente 20% sobre esse valor: R$ 448,80.", 2], ["Matemática", "Uma cooperativa compra equipamento por R$ 480. Recebe desconto de 25% e paga frete equivalente a 10% do valor com desconto. Qual o gasto total?", ["R$ 396,00", "R$ 480,00", "R$ 360,00", "R$ 528,00", "R$ 411,00"], 0, "Após desconto: R$ 360,00. Acrescente 10% sobre esse valor: R$ 396,00.", 2], ["Matemática", "Uma cooperativa compra equipamento por R$ 520. Recebe desconto de 15% e paga frete equivalente a 10% do valor com desconto. Qual o gasto total?", ["R$ 486,20", "R$ 520,00", "R$ 442,00", "R$ 572,00", "R$ 501,20"], 0, "Após desconto: R$ 442,00. Acrescente 10% sobre esse valor: R$ 486,20.", 2], ["Matemática", "Uma cooperativa compra equipamento por R$ 560. Recebe desconto de 25% e paga frete equivalente a 20% do valor com desconto. Qual o gasto total?", ["R$ 504,00", "R$ 560,00", "R$ 420,00", "R$ 672,00", "R$ 519,00"], 0, "Após desconto: R$ 420,00. Acrescente 20% sobre esse valor: R$ 504,00.", 2], ["Matemática", "Uma cooperativa compra equipamento por R$ 600. Recebe desconto de 15% e paga frete equivalente a 10% do valor com desconto. Qual o gasto total?", ["R$ 561,00", "R$ 600,00", "R$ 510,00", "R$ 660,00", "R$ 576,00"], 0, "Após desconto: R$ 510,00. Acrescente 10% sobre esse valor: R$ 561,00.", 2], ["Matemática", "Uma cooperativa compra equipamento por R$ 640. Recebe desconto de 25% e paga frete equivalente a 10% do valor com desconto. Qual o gasto total?", ["R$ 528,00", "R$ 640,00", "R$ 480,00", "R$ 704,00", "R$ 543,00"], 0, "Após desconto: R$ 480,00. Acrescente 10% sobre esse valor: R$ 528,00.", 2]]);
+var NEWBASE=Q.length;
+// Reserve former temporary question slots to preserve existing identifiers.
+
+Q=Q.concat([["Português", "“Embora estivesse cansada, Ana terminou o trabalho.” A palavra embora expressa:", ["Concessão", "Causa", "Finalidade", "Tempo", "Conclusão"], 0, "Embora indica um obstáculo que não impede a ação.", -1], ["Português", "“A praça ganhou árvores. Por isso, tornou-se mais fresca.” A expressão por isso introduz:", ["Consequência", "Oposição", "Dúvida", "Condição", "Comparação"], 0, "A segunda frase apresenta o resultado da primeira.", -1], ["Português", "Um anúncio diz: “Economize água hoje para não faltar amanhã”. Qual sua finalidade?", ["Convencer a mudar um hábito", "Narrar um fato histórico", "Descrever um rio", "Divertir com uma piada", "Ensinar uma receita"], 0, "O anúncio procura convencer o leitor a economizar água.", -1], ["Português", "“Os estudantes entregaram os trabalhos, que foram avaliados.” A palavra que retoma:", ["Os trabalhos", "Os estudantes", "A entrega", "A escola", "Os professores"], 0, "O pronome que retoma os trabalhos, que receberam avaliação.", -1], ["Português", "“A cidade acordou sob um manto de neblina.” A expressão manto de neblina tem sentido:", ["Figurado", "Literal", "Numérico", "Científico", "Jurídico"], 0, "A neblina é comparada a um tecido que cobre a cidade.", -1], ["Português", "“O ônibus atrasou porque houve um acidente.” A segunda oração indica:", ["Causa", "Consequência", "Condição", "Finalidade", "Concessão"], 0, "Porque explica o motivo do atraso.", -1], ["História", "O que eram as capitanias hereditárias?", ["Faixas de terra administradas por donatários", "Repúblicas independentes", "Sindicatos urbanos", "Territórios industriais", "Aldeias romanas"], 0, "Portugal dividiu parte da colônia em faixas entregues a donatários.", -1], ["História", "Qual atividade predominou na economia colonial do Nordeste nos séculos XVI e XVII?", ["Produção açucareira", "Indústria automobilística", "Extração de petróleo", "Cultivo de soja mecanizado", "Produção de café no Vale do Paraíba"], 0, "Os engenhos de açúcar foram centrais na economia colonial nordestina.", -1], ["História", "A Revolução Francesa de 1789 contestou principalmente:", ["Privilégios do Antigo Regime", "A democracia ateniense", "A industrialização brasileira", "A independência africana", "A Guerra Fria"], 0, "A revolução questionou privilégios da nobreza e do clero e o absolutismo.", -1], ["História", "A Inconfidência Mineira ocorreu no contexto de insatisfação com:", ["Tributos e domínio colonial português", "A República Velha", "A ditadura militar", "A industrialização inglesa", "A imigração japonesa"], 0, "A cobrança de impostos sobre a mineração alimentou a insatisfação colonial.", -1], ["História", "O que caracteriza o feudalismo medieval?", ["Relações de dependência e economia agrária", "Produção industrial em massa", "Sufrágio universal", "Economia digital", "Trabalho exclusivamente assalariado"], 0, "A terra e as relações de dependência eram centrais no feudalismo.", -1], ["História", "A CLT, criada em 1943, está associada a qual governo?", ["Getúlio Vargas", "Juscelino Kubitschek", "Dom Pedro II", "Deodoro da Fonseca", "João Goulart"], 0, "A Consolidação das Leis do Trabalho foi instituída durante o Estado Novo de Vargas.", -1], ["Geografia", "Qual é a diferença entre tempo atmosférico e clima?", ["Tempo é momentâneo; clima é o padrão de longo prazo", "São sinônimos", "Clima muda a cada hora", "Tempo é sempre anual", "Clima depende apenas da altitude"], 0, "Tempo descreve condições atuais; clima resume padrões de muitos anos.", -1], ["Geografia", "A retirada de vegetação das encostas aumenta principalmente o risco de:", ["Erosão e deslizamentos", "Terremotos tectônicos", "Erupções vulcânicas", "Marés", "Geadas permanentes"], 0, "Raízes ajudam a estabilizar o solo; sem vegetação, a chuva favorece erosão.", -1], ["Geografia", "O deslocamento de pessoas do campo para a cidade é chamado de:", ["Êxodo rural", "Imigração internacional", "Conurbação", "Intemperismo", "Industrialização"], 0, "Êxodo rural é a migração da zona rural para a urbana.", -1], ["Geografia", "Qual processo ocorre quando áreas urbanas de municípios vizinhos se unem fisicamente?", ["Conurbação", "Desertificação", "Erosão", "Êxodo rural", "Reflorestamento"], 0, "Conurbação é a união física das manchas urbanas.", -1], ["Geografia", "A impermeabilização do solo urbano favorece enchentes porque:", ["Reduz a infiltração da água", "Aumenta a absorção do solo", "Impede a chuva", "Reduz o escoamento superficial", "Elimina os rios"], 0, "Asfalto e concreto dificultam a infiltração e aumentam o escoamento.", -1], ["Geografia", "A latitude de um lugar mede sua distância angular em relação:", ["À linha do Equador", "Ao meridiano de Greenwich", "Ao nível do mar", "Ao centro da cidade", "Ao Trópico de Capricórnio"], 0, "Latitude é medida ao norte ou ao sul do Equador.", -1], ["Ciências", "Dois recipientes recebem a mesma quantidade de água. Um fica aberto ao sol e outro fechado. Qual processo explica a perda de água no aberto?", ["Evaporação", "Fusão", "Solidificação", "Fotossíntese", "Sublimação"], 0, "A água líquida passa lentamente ao estado gasoso.", -1], ["Ciências", "Uma lâmpada de 60 W funciona durante 5 horas. Qual energia consome?", ["0,3 kWh", "3 kWh", "30 kWh", "300 kWh", "0,03 kWh"], 0, "60 W = 0,06 kW; multiplique por 5 h: 0,3 kWh.", -1], ["Ciências", "Em um ecossistema, a redução de predadores pode inicialmente provocar:", ["Aumento da população de presas", "Desaparecimento imediato dos produtores", "Fim da fotossíntese", "Redução obrigatória das presas", "Aumento da gravidade"], 0, "Com menos predadores, menos presas são consumidas inicialmente.", -1], ["Ciências", "Uma solução contém 20 g de sal em 500 mL. Qual a concentração em g/L?", ["40", "10", "20", "100", "250"], 0, "500 mL = 0,5 L; 20 ÷ 0,5 = 40 g/L.", -1], ["Lógica", "Em uma turma de 40 alunos, 25 estudam inglês, 18 espanhol e 8 ambos. Quantos não estudam nenhum dos dois?", ["5", "3", "8", "13", "15"], 0, "25 + 18 − 8 = 35 estudam pelo menos um; 40 − 35 = 5.", -1], ["Lógica", "Uma senha tem dois algarismos distintos escolhidos entre 1, 2, 3 e 4. Quantas senhas existem?", ["12", "8", "16", "6", "24"], 0, "Há 4 escolhas para o primeiro e 3 para o segundo: 4 × 3 = 12.", -1], ["Matemática", "Uma praça trapezoidal tem bases paralelas de 12 m e 20 m e altura de 6 m. O revestimento custa R$ 25 por metro quadrado. Qual o custo total?", ["R$ 2400", "R$ 4800", "R$ 1800", "R$ 3000", "R$ 1920"], 0, "Área do trapézio = (12 + 20) × 6 ÷ 2 = 96 m². Multiplique por 25.", -1], ["Matemática", "Uma praça trapezoidal tem bases paralelas de 14 m e 22 m e altura de 6 m. O revestimento custa R$ 25 por metro quadrado. Qual o custo total?", ["R$ 2700", "R$ 5400", "R$ 2100", "R$ 3300", "R$ 2160"], 0, "Área do trapézio = (14 + 22) × 6 ÷ 2 = 108 m². Multiplique por 25.", -1], ["Matemática", "Uma praça trapezoidal tem bases paralelas de 16 m e 24 m e altura de 6 m. O revestimento custa R$ 25 por metro quadrado. Qual o custo total?", ["R$ 3000", "R$ 6000", "R$ 2400", "R$ 3600", "R$ 2400"], 0, "Área do trapézio = (16 + 24) × 6 ÷ 2 = 120 m². Multiplique por 25.", -1], ["Matemática", "Uma praça trapezoidal tem bases paralelas de 18 m e 26 m e altura de 6 m. O revestimento custa R$ 25 por metro quadrado. Qual o custo total?", ["R$ 3300", "R$ 6600", "R$ 2700", "R$ 3900", "R$ 2640"], 0, "Área do trapézio = (18 + 26) × 6 ÷ 2 = 132 m². Multiplique por 25.", -1], ["Matemática", "Uma praça trapezoidal tem bases paralelas de 20 m e 28 m e altura de 6 m. O revestimento custa R$ 25 por metro quadrado. Qual o custo total?", ["R$ 3600", "R$ 7200", "R$ 3000", "R$ 4200", "R$ 2880"], 0, "Área do trapézio = (20 + 28) × 6 ÷ 2 = 144 m². Multiplique por 25.", -1], ["Matemática", "Uma praça trapezoidal tem bases paralelas de 22 m e 30 m e altura de 6 m. O revestimento custa R$ 25 por metro quadrado. Qual o custo total?", ["R$ 3900", "R$ 7800", "R$ 3300", "R$ 4500", "R$ 3120"], 0, "Área do trapézio = (22 + 30) × 6 ÷ 2 = 156 m². Multiplique por 25.", -1], ["Matemática", "Uma praça trapezoidal tem bases paralelas de 24 m e 32 m e altura de 6 m. O revestimento custa R$ 25 por metro quadrado. Qual o custo total?", ["R$ 4200", "R$ 8400", "R$ 3600", "R$ 4800", "R$ 3360"], 0, "Área do trapézio = (24 + 32) × 6 ÷ 2 = 168 m². Multiplique por 25.", -1], ["Matemática", "Uma praça trapezoidal tem bases paralelas de 26 m e 34 m e altura de 6 m. O revestimento custa R$ 25 por metro quadrado. Qual o custo total?", ["R$ 4500", "R$ 9000", "R$ 3900", "R$ 5100", "R$ 3600"], 0, "Área do trapézio = (26 + 34) × 6 ÷ 2 = 180 m². Multiplique por 25.", -1], ["Matemática", "Uma praça trapezoidal tem bases paralelas de 28 m e 36 m e altura de 6 m. O revestimento custa R$ 25 por metro quadrado. Qual o custo total?", ["R$ 4800", "R$ 9600", "R$ 4200", "R$ 5400", "R$ 3840"], 0, "Área do trapézio = (28 + 36) × 6 ÷ 2 = 192 m². Multiplique por 25.", -1], ["Matemática", "Uma praça trapezoidal tem bases paralelas de 30 m e 38 m e altura de 6 m. O revestimento custa R$ 25 por metro quadrado. Qual o custo total?", ["R$ 5100", "R$ 10200", "R$ 4500", "R$ 5700", "R$ 4080"], 0, "Área do trapézio = (30 + 38) × 6 ÷ 2 = 204 m². Multiplique por 25.", -1]]);
+var NS=Q.length;
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[rnd(0,a.length-1)]}
+function mk(sub,q,ans,ds,ex,les,pre,u){
+  var fm=function(v){return (pre||"")+v+(u||"")},o=[fm(ans)];
+  ds.forEach(function(d){var s=fm(d);if(o.length<5&&o.indexOf(s)<0&&d>=0)o.push(s)});
+  var n=1;while(o.length<5&&n<60){var s=fm(ans+n);if(o.indexOf(s)<0)o.push(s);n++}
+  o=shuf(o);return [sub,q,o,o.indexOf(fm(ans)),ex,les];
+}
+var G=[
+function(){var p=pick([10,15,20,25,30,40,50]),v=rnd(3,20)*20,a=v*p/100;return mk("Matemática","Quanto é "+p+"% de "+v+"?",a,[v*p/10,v-a,a+p],"Divida por 100 e multiplique por "+p+": "+v+" ÷ 100 × "+p+" = "+a+".",2)},
+function(){var p=pick([10,20,25,30,40]),v=rnd(2,10)*40,d=v*p/100;return mk("Matemática","Uma peça custa R$ "+v+" e está com "+p+"% de desconto. Qual o preço final?",v-d,[d,v+d,v-p],"Desconto: "+p+"% de "+v+" = "+d+". Preço final: "+v+" − "+d+" = "+(v-d)+".",2,"R$ ")},
+function(){var u=rnd(3,9),a=rnd(3,6),b=rnd(7,12);return mk("Matemática",a+" canetas custam R$ "+a*u+". Quanto custam "+b+" canetas iguais?",b*u,[a*u+b,b*a,(b-a)*u],"Cada caneta: "+a*u+" ÷ "+a+" = "+u+". Então "+b+" × "+u+" = "+b*u+".",3,"R$ ")},
+function(){var x=rnd(2,9),a=rnd(2,6),b=rnd(1,9),c=a*x+b;return mk("Matemática","Qual o valor de x em "+a+"x + "+b+" = "+c+"?",x,[x+1,x+2,c-b],"Tire "+b+": "+a+"x = "+(c-b)+". Divida por "+a+": x = "+x+".",4)},
+function(){var m=rnd(6,14),a=rnd(1,4),b=rnd(1,4),l=shuf([m-a,m+a,m-b,m+b]);return mk("Matemática","Qual a média de "+l.join(", ")+"?",m,[m+1,m-1,4*m],"A soma é "+4*m+". Dividindo por 4 valores: "+m+".",5)},
+function(){var a=rnd(4,12),b=rnd(3,9);while(b===a)b=rnd(3,9);return mk("Matemática","Um retângulo mede "+a+" cm por "+b+" cm. Qual a área?",a*b,[2*(a+b),a+b,a*b+a],"Área = base × altura = "+a+" × "+b+" = "+a*b+" cm².",6,"", " cm²")},
+function(){var v=rnd(4,9)*10,t=rnd(2,4);return mk("Ciências","Um carro anda a "+v+" km/h por "+t+" horas. Que distância percorre?",v*t,[v+t,v/t,v*t+v],"Distância = velocidade × tempo = "+v+" × "+t+" = "+v*t+" km.",13,""," km")},
+function(){var d=pick([3,4,5]),n=rnd(1,d-1),k=rnd(2,9),t=d*k;return mk("Matemática","Quanto é "+n+"/"+d+" de "+t+"?",k*n,[k,t-k*n,k*n+k],"Divida "+t+" por "+d+" = "+k+" e multiplique por "+n+": "+k*n+".",1)},
+function(){var t=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17]]);return mk("Matemática","Um triângulo retângulo tem catetos "+t[0]+" cm e "+t[1]+" cm. Qual a hipotenusa?",t[2],[t[0]+t[1],t[2]+1,t[1]],t[0]+"² + "+t[1]+"² = "+(t[0]*t[0]+t[1]*t[1])+", e a raiz disso é "+t[2]+".",6,""," cm")},
+function(){var a=rnd(2,9),b=rnd(2,6),c=rnd(2,6);return mk("Matemática","Quanto vale "+a+" + "+b+" × "+c+"?",a+b*c,[(a+b)*c,a+b+c,a*b+c],"Multiplicação primeiro: "+b+" × "+c+" = "+b*c+". Depois "+a+" + "+b*c+" = "+(a+b*c)+".",0)}
+];
+// Persistent generated bank: stable IDs for review and backup.
+G.push(
+function(){var a=rnd(8,40),b=a+rnd(2,20),h=rnd(3,15)*2,c=rnd(12,85),v=(a+b)*h/2;return mk("Matemática",`Um terreno trapezoidal tem bases de ${a} e ${b} m e altura de ${h} m. O piso custa R$ ${c}/m². Qual o custo?`,v*c,[v,v*c*2,(a+b)*c],`Área = (${a}+${b}) × ${h} ÷ 2 = ${v}. Multiplique por ${c}.`,-1,"R$ ")},
+function(){var a=rnd(2,15),b=rnd(2,12),c=rnd(2,8);return mk("Lógica",`Uma cantina oferece ${a} lanches, ${b} bebidas e ${c} sobremesas. Quantos combos com um de cada são possíveis?`,a*b*c,[a+b+c,a*b,b*c],`Multiplique as escolhas: ${a} × ${b} × ${c}.`,-1)},
+function(){var a=rnd(15,60),b=rnd(10,40),c=rnd(2,9),d=rnd(1,15),t=a+b-c+d;return mk("Lógica",`Entre ${t} alunos, ${a} fazem esporte, ${b} fazem música e ${c} fazem ambos. Quantos não fazem nenhum?`,d,[c,a+b,t-c],`Pelo menos um: ${a}+${b}−${c}. Subtraia esse total de ${t}.`,-1)},
+function(){var a=rnd(2,20)*10,b=rnd(2,12);return mk("Ciências",`Um aparelho de ${a} W funciona por ${b} horas. Qual a energia consumida em Wh?`,a*b,[a+b,a*b*10,a],`Energia = potência × tempo: ${a} × ${b}.`,-1,""," Wh")},
+function(){var a=rnd(2,30),b=rnd(2,10);return mk("Ciências",`Uma solução contém ${a*b} g de sal em ${b} litros. Qual a concentração?`,a,[a*b,b,a+b],`Divida a massa pelo volume: ${a*b} ÷ ${b}.`,-1,""," g/L")},
+function(){var a=rnd(2,30),b=rnd(2,20)*1000;return mk("Geografia",`Em um mapa de escala 1:${b*100}, dois pontos estão a ${a} cm. Qual a distância real em metros?`,a*b,[a*b*100,a*b/10,b],`Multiplique os centímetros pela escala e divida por 100.`,-1,""," m")},
+function(){var a=rnd(2,30),b=rnd(2,50);return mk("Geografia",`Um município tem ${a*b*100} habitantes e área de ${a*100} km². Qual sua densidade demográfica?`,b,[a,a*b,b*100],`Densidade = população ÷ área: ${a*b*100} ÷ ${a*100}.`,-1,""," hab/km²")}
+);
+var texts=[['Embora','Concessão','indica obstáculo que não impede a ação'],['Porque','Causa','apresenta o motivo'],['Portanto','Conclusão','introduz uma conclusão'],['Quando','Tempo','indica o momento'],['Para que','Finalidade','indica o objetivo']];
+var clauses=[['estivesse chovendo','a equipe treinou'],['o ônibus atrasou','a turma esperou'],['o solo estava seco','a equipe regou as plantas'],['a aula terminou','os alunos saíram'],['todos aprendessem','a professora explicou novamente']];
+var scenes=['Na escola','Em uma reportagem','Em um diário','Em um relato','Em uma atividade','Em uma entrevista','Em uma carta','Em uma crônica'];
+G.push(function(){var i=rnd(0,4),t=texts[i],c=clauses[i],phrase=i===2?'O solo estava seco; portanto, a equipe regou as plantas.':i===1?'A turma esperou porque o ônibus atrasou.':i===4?'A professora explicou novamente para que todos aprendessem.':t[0]+' '+c[0]+', '+c[1]+'.';return ['Português',pick(scenes)+', leia: “'+phrase+'” Qual relação o conectivo '+t[0].toLowerCase()+' estabelece?',texts.map(x=>x[1]),i,t[0]+' '+t[2]+'.',-1]});
+var events=[['Revolução Francesa',1789],['Independência do Brasil',1822],['Abolição legal da escravidão no Brasil',1888],['Proclamação da República brasileira',1889],['Início da Primeira Guerra Mundial',1914],['Revolução de 1930 no Brasil',1930],['Fim da Segunda Guerra Mundial',1945],['Promulgação da Constituição brasileira de 1988',1988]];
+G.push(function(){var e=shuf(events.slice()).slice(0,5),first=e.reduce((a,b)=>a[1]<b[1]?a:b);return ['História','Em uma linha do tempo, qual destes acontecimentos ocorreu primeiro?',e.map(x=>x[0]),e.indexOf(first),first[0]+' ocorreu em '+first[1]+', antes dos demais.',-1]});
+function regen(){
+ S.generated=Array.isArray(S.generated)?S.generated:[]; Q.length=NS; S.generated.forEach(q=>Q.push(q));
+ var known=new Set(Q.map(q=>q[1]+'|'+q[2].slice().sort().join('|')));
+ G.forEach(g=>{for(var j=0;j<4;j++){var q=g(),key=q[1]+'|'+q[2].slice().sort().join('|');if(!known.has(key)){known.add(key);S.generated.push(q);Q.push(q)}}});save();
+}
+function curStreak(){var y=new Date();y.setDate(y.getDate()-1);return(S.last===day()||S.last===day(y))?S.streak:0}
+function histHtml(){
+  S.hist=S.hist||{};
+  var h='<div class="card"><b>📅 Últimos 7 dias</b><div style="display:flex;gap:6px;margin:8px 0">',W=["D","S","T","Q","Q","S","S"];
+  for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var on=S.hist[day(d)];
+    h+='<div style="flex:1;text-align:center"><div style="height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:'+(on?"var(--ok)":"var(--line)")+';color:#fff">'+(on?"✓":"")+'</div><span class="mut" style="font-size:13px">'+(i===0?"hoje":W[d.getDay()])+'</span></div>'}
+  return h+'</div><span class="mut">Sequência atual: '+curStreak()+' dia(s). Ela conta dias, não missões: o número sobe uma vez por dia, ao concluir a missão.</span></div>';
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&document.getElementById("m"))home()});
+regen();
+home();
+</script>
+</body>
+</html>
